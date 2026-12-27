@@ -1,0 +1,20 @@
+paths:
+  $ref: paths.yaml
+doctor:
+  $ref: doctor.yaml
+physical:
+  $ref: physical.yaml
+pilot:
+  $ref: pilot.yaml
+static:
+  $ref: static.yaml
+legacy:
+  $ref: legacy.yaml
+mechanism:
+  $ref: mechanism.yaml
+cohorts:
+  $ref: cohorts.yaml
+training:
+  $ref: training.yaml
+curriculum:
+  $ref: curriculum.yaml

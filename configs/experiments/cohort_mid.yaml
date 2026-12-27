@@ -3,7 +3,7 @@ kind: utility
 config:
   run_id: cohort_mid
   tool: cohort
-  action: mid-v2
+  action: segmented
   options:
     src: configs/cohorts/wall45_original.json
     early_end: 110

@@ -1,0 +1,25 @@
+max_seq_length: 2048
+pad_to_multiple_of: 16
+chat_template: qwen3_vl_thinking
+max_samples: 0
+media_fps: 30.0
+reserve_gib: 0.4
+max_fraction: 0.95
+idle_utilization: 10
+max_new_tokens: 4096
+media_root: train/
+excluded_root: testdata_v1
+preview:
+  header: 28
+  footer: 2
+  gray: 245
+  compare_prefixes: [V6_]
+  samples:
+    L1 curtain YES: {task: L1_curtain_detection, answer_token: 'YES'}
+    L2 wall side: {task: L2_wall_side}
+    L3 dual image: {task: L3_c1_static_distance}
+    L4a direction crop: {task: L4a_screen_direction}
+    L4b span reverse: {task: L4b_span_compare, reverse: true}
+    L7 OCP B3 gray: {task: L7_ocp_contact, arm: B3}
+    L4c dual clip: {task: L4c_elasticity_order}
+    E shape open: {task: E_shape_open}

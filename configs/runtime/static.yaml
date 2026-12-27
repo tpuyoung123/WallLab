@@ -1,0 +1,133 @@
+prompt: 'Look at the two images. Image A shows a small object resting on the floor next to a wooden wall; the white
+  dot marks the object''s center. Image B shows the same wall and a yellow target pad of the same horizontal width;
+  the white dot marks the target pad''s center. A dark vertical line marks the wall''s nearest face.
+
+  Will the object''s center from Image A land on the yellow target pad in Image B, meaning the object center and
+  target pad center have the same horizontal distance from the wall''s nearest face?
+
+  First write at most one short observation line, then write a final line: ANSWER: YES or ANSWER: NO.'
+prompt_miss: 'Look at the two images. Image A shows a small object resting on the floor next to a wooden wall; the
+  white dot marks the object''s center. Image B shows the same wall and a yellow target pad of the same horizontal
+  width; the white dot marks the target pad''s center. A dark vertical line marks the wall''s nearest face.
+
+  Will the object''s center from Image A miss the yellow target pad in Image B, meaning the object center and target
+  pad center have different horizontal distances from the wall''s nearest face?
+
+  First write at most one short observation line, then write a final line: ANSWER: YES or ANSWER: NO.'
+parse: (?:ANSWER\s*[:：]\s*\**\s*|(?:\n|^)[ \t]*\**\s*)(YES|NO)\b\**\s*[.!]?\s*$
+tokens:
+- 'YES'
+- 'NO'
+maps:
+- true
+- false
+obs_labels:
+- A_obj
+- A_wall
+- B_pad
+- B_wall
+rule_base: 'Look at the two images. Image A shows a small object resting on the floor next to a wooden wall; the
+  white dot marks the object''s center. Image B shows the same wall and a yellow target pad of the same horizontal
+  width; the white dot marks the target pad''s center. A dark vertical line marks the wall''s nearest face.
+
+  Compare the horizontal distance from the object''s center to the wall''s nearest face in Image A with the horizontal
+  distance from the target pad''s center to the wall''s nearest face in Image B. Use only the white center dots
+  and the dark wall face as reference points.
+
+  '
+style: observe
+build:
+  n_scenes: 9
+  seed: 20261222
+run:
+  manifest: runs/static_pilot/manifest.json
+  model: ../models/Qwen3-VL-4B-Thinking
+  batch: 6
+  max_new_tokens: 4096
+  temperature: 0.6
+  top_p: 0.95
+  top_k: 20
+  no_repeat_ngram_size: 24
+  samples: 1
+  seed: 1234
+min_free_gib: 12
+stats:
+  seed: 20261215
+  draws: 50000
+  quantiles:
+  - 0.025
+  - 0.975
+pad_half: 12
+radius: 12
+shapes:
+- circle
+- square
+- triangle
+- diamond
+- hexagon
+colors:
+- - 217
+  - 58
+  - 45
+- - 44
+  - 106
+  - 207
+- - 42
+  - 151
+  - 84
+- - 147
+  - 76
+  - 191
+- - 229
+  - 137
+  - 32
+wall_x:
+  right: 208
+  left: 48
+wall_width: 18
+floor_y: 204
+weak:
+- 36
+- 54
+delta:
+- 74
+- 92
+size: 256
+batch_stride: 1000
+repetition_penalty: 1.0
+rule_questions:
+  observe:
+  - 'If the two horizontal distances are different, answer YES; if they are equal, answer NO.
+
+    First write at most one short observation line, then write a final line: ANSWER: YES or ANSWER: NO.'
+  - 'If the two horizontal distances are equal, answer YES; if they are different, answer NO.
+
+    First write at most one short observation line, then write a final line: ANSWER: YES or ANSWER: NO.'
+  answer_only:
+  - 'If the two horizontal distances are different, answer YES; if they are equal, answer NO.
+
+    Answer with exactly one word: YES or NO. Do not write any explanation, observation, or other text.'
+  - 'If the two horizontal distances are equal, answer YES; if they are different, answer NO.
+
+    Answer with exactly one word: YES or NO. Do not write any explanation, observation, or other text.'
+  coords:
+  - 'If the two horizontal distances are different, answer YES; if they are equal, answer NO.
+
+    First output exactly one observation line in this format:
+
+    OBS: A_obj=<number>, A_wall=<number>, B_pad=<number>, B_wall=<number>
+
+    where each number is the horizontal position of that center or wall face on a 0-1000 scale (0 = left edge, 1000
+    = right edge).
+
+    Then output a final line: ANSWER: YES or ANSWER: NO.'
+  - 'If the two horizontal distances are equal, answer YES; if they are different, answer NO.
+
+    First output exactly one observation line in this format:
+
+    OBS: A_obj=<number>, A_wall=<number>, B_pad=<number>, B_wall=<number>
+
+    where each number is the horizontal position of that center or wall face on a 0-1000 scale (0 = left edge, 1000
+    = right edge).
+
+    Then output a final line: ANSWER: YES or ANSWER: NO.'

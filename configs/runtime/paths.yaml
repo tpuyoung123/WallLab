@@ -1,0 +1,16 @@
+outputs: outputs
+artifacts: ../outputs
+archives: ../test_results/wall_eval_yaml
+training_runs: ../outputs/training_v1/runs
+subset: ../data/physion_plusplus/subset_v1
+recipes: recipes/paired_curriculum
+migration: migration.json
+legacy_train: train
+experiment_dir: experiments
+legacy_smoke: wall_smoke.yaml
+train_template: train/wall_stage2_mid_v4_instruct_lora.yaml
+crop_dir: configs/crops/
+transfer_media: videos
+transfer_manifest: clips.json
+scene_manifest: scenes.json
+scene_media: media

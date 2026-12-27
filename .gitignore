@@ -1,3 +1,15 @@
 __pycache__/
 *.pyc
 outputs/
+.pytest_cache/
+.ruff_cache/
+.venv/
+*.egg-info/
+build/
+dist/
+*.npy
+*.safetensors
+*.pt
+*.ckpt
+*.log
+settings.local.yaml

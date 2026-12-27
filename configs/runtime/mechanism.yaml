@@ -1,0 +1,45 @@
+dataset:
+  $ref: ../datasets/counterfactual76.yaml
+hidden:
+  $ref: ../analysis/hidden_states.yaml
+probe:
+  $ref: ../analysis/linear_probe.yaml
+patch:
+  $ref: ../analysis/activation_patching.yaml
+statistics:
+  $ref: ../statistics/mechanism.yaml
+smoke:
+  train: 4
+  dev: 2
+  test: 2
+regions:
+- early
+- middle
+- late
+- last
+- question
+models:
+  base:
+    $ref: ../models/qwen3_vl_4b_instruct.yaml
+  v4e1:
+    $ref: ../models/v4_epoch1.yaml
+  v5:
+    $ref: ../models/v5_epoch2.yaml
+layers: 36
+tokens:
+  image: 151655
+  video: 151656
+  vision_start: 151652
+  vision_end: 151653
+  merge: 2
+binary:
+- strength
+- pad_far
+- contact
+continuous:
+- d
+- normal
+- vertical
+- height
+solver: cholesky
+control_seed: 1234

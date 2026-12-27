@@ -2,7 +2,7 @@ schema: walllab/v1
 kind: utility
 config:
   run_id: select_v5
-  tool: v5
+  tool: curriculum
   action: select
   options:
     training:

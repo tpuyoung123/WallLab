@@ -1,0 +1,105 @@
+zones:
+  NEAR:
+  - 0.25
+  - 1.45
+  FAR:
+  - 1.95
+  - 3.15
+size:
+- 256
+- 256
+gray: 127
+fps: 30
+interpolation: bicubic
+threshold_m: 1.7
+area: 20
+wall_height: 2.5
+impact_frames:
+- 14
+- 15
+- 16
+reset_gap: 39
+min_reset: 105
+mid_start: 131
+late_offset: 20
+cutoff_tail: 6
+impact_lead: 2
+turn_lead: 6
+turn_offsets:
+- 0
+- 4
+- 10
+- 20
+- 36
+motion_frames: 12
+pre_distance: 0.3
+turn_distance: 0.1
+speed_tolerance: 0.01
+geometry_tolerance: 0.0001
+height_tolerance: 0.001
+windows:
+- 81
+- 110
+- 130
+shared_prefix: 13
+original_cuts:
+- 12
+- 22
+legacy_rule: If the rebound is visible, answer YES when the rebound and pad categories match and NO when they differ.
+legacy_text:
+  common: The scene resets between two trials with the same moving object and the same upright wooden wall. The
+    first 24 frames belong to the first trial. The last 8 frames show the second trial. Some frames may be replaced
+    by gray screens. The object approaches the wall with the same horizontal speed in both trials. The floor pad
+    has moved. In the final frame, the object highlighted in red is already moving toward the wall. The floor pad
+    is highlighted in yellow. After the video ends, will the object touch this pad in the second trial?
+clip_shape:
+- 32
+- 256
+- 256
+- 3
+source_roles:
+  fit: training_v5
+  test: wall_dynamics_v8
+first_launch_end: 18
+late_count: 8
+reference_schedule: cross_v5
+grid:
+- 2
+- 4
+- 4
+grid_rows: 2
+cuts:
+- 16
+- 24
+simulation_fps: 150
+simulation_source: pybullet_v5
+direct_schema: wall_sft_v5
+distance_error: 0.2
+controls:
+  center: 128
+  white: 255
+  wall:
+  - 224
+  - 232
+  wall_gray: 100
+  radius: 8
+  left: 32
+  right: 222
+  y: 80
+  end: 25
+  starts:
+  - 205
+  - 126
+cue:
+  target:
+  - 255
+  - 0
+  - 0
+  zone:
+  - 255
+  - 255
+  - 0
+  blend:
+  - 0.2
+  - 0.8
+simulation_group: T7
