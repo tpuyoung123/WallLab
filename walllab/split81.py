@@ -10,7 +10,13 @@ from .layers import MODEL,EARLY
 PREFIX='wall_split81_'
 PAIRS=list(itertools.product(['NEAR','FAR','OCCLUDED'],['NEAR','FAR']))
 ROOT=HOME.parent/'outputs'
-SOURCES=['wall_rules_v7/candidate.json','wall_rules_v7/independence.json','training_v4/manifest_v4.json']
+# Config validation is offline. samples() checks these pins against actual files.
+SOURCE_HASHES = {
+    'wall_rules_v7/candidate.json': '105a18a680266338cff95e25db99835e72016c7d7ab0b06bf1ac79199423f738',
+    'wall_rules_v7/independence.json': 'ca9b4d12f08b39e545afb3fac096d6e3c74e5e5f676f8da2f4f2e20343e8d214',
+    'training_v4/manifest_v4.json': 'fad7395f8d2cae4f0eea87279e318968d48d762d1afd94300207b8ffb865d870',
+}
+SOURCES = list(SOURCE_HASHES)
 TWO='Return exactly two lines, choosing one option per line.\nEARLY_REBOUND: NEAR or FAR or OCCLUDED\nLATE_PAD: NEAR or FAR'
 STAGE2=('The same object approaches the same upright wall at the same horizontal speed in two trials. '
         'The floor pad has moved. The first field describes the first rebound relative to the wall '
@@ -25,7 +31,7 @@ def specification(key):
     cfg['run_id']=PREFIX+key
     cfg['pool']=pool
     if pool=='transfer':
-        cfg['dataset']=dict(sources={s:file_sha(ROOT/s) for s in SOURCES},expected_pairs=96)
+        cfg['dataset']=dict(sources=SOURCE_HASHES.copy(),expected_pairs=96)
     prm=cfg['prompts']
     desc=e.COMMON.split(' After the video ends,')[0]
     cfg['prompts']=dict(E5R='\n'.join([e.INTRO['video'],e.COMMON,e.FIELDS,e.RULE,e.FORMAT]),
