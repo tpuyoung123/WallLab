@@ -177,7 +177,12 @@ def run_block(engine, rows, layers, patch_layers, cfg=None):
                 spec = cfg["attention_knockout"].copy()
                 if "control_seed" in spec:
                     spec["control_seed"] += row["block"]
-                records[-1]["knockout"] = knockout(inputs, regions, engine.proc, spec)
+                if "followup" in cfg:
+                    from walllab.analysis.confirmation import diagnostics
+
+                    records[-1].update(diagnostics(inputs, engine.proc, cfg, row["block"]))
+                else:
+                    records[-1]["knockout"] = knockout(inputs, regions, engine.proc, spec)
                 need(prefill(*inputs)[0] == logits, "knockout cleanup failed")
             if patching:
                 cache[row["strength"], row["pad"]] = (inputs, logits, bank, row)

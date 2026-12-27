@@ -25,6 +25,7 @@ def validate(c):
     fields(
         c,
         "run_id models dataset smoke hidden_states linear_probe activation_patching attention_knockout statistics",
+        "followup",
     )
     need(re.fullmatch(r"[\w-]+", c["run_id"]) and type(c["smoke"]) is bool, "invalid run settings")
     dataset = DATASET
@@ -60,8 +61,31 @@ def validate(c):
         and all(a[k] == ANALYSIS["patch"][k] for k in ("region", "bidirectional", "controls")),
         "invalid patch contract",
     )
+    if "followup" in c:
+        spec = c["followup"]
+        fields(
+            spec,
+            "previous previous_sha256 source sha256 groups gravity tolerance_m targets distance_bin prefixes",
+        )
+        unique(spec["targets"], ["late", "question", "last"])
+        need(
+            not c["smoke"]
+            and not p["enabled"]
+            and k["target"] == "early-to-regions"
+            and k["layers"]
+            and a["layers"]
+            and "control_seed" in k
+            and type(spec["distance_bin"]) is int
+            and spec["distance_bin"] > 0
+            and re.fullmatch(r"[\w-]+", spec["source"])
+            and spec["groups"] > 0
+            and spec["prefixes"]
+            and all(isinstance(x, str) and x for x in spec["prefixes"]),
+            "invalid followup",
+        )
     need(
-        k["target"] in ("video-to-last", "video-to-question", "question-to-last", "cross-frame"),
+        "followup" in c
+        or k["target"] in ("video-to-last", "video-to-question", "question-to-last", "cross-frame"),
         "unsupported knockout",
     )
     fields(p, "enabled method alpha threshold targets cross_time")
@@ -93,6 +117,13 @@ def execute(c, command, d, supplied, only_model=None):
     import walllab.analysis.trace as trace
     from walllab.analysis.counterfactual import audit
 
+    if "followup" in c:
+        from walllab.analysis import confirmation
+
+        need(not supplied, "followup plan comes from configuration")
+        if command in ("plan", "preflight"):
+            return confirmation.preflight(c, d)
+        return confirmation.run(c, d, only_model)
     plan_path = d / "plan.json"
     cached = supplied or plan_path.exists()
     if supplied:
