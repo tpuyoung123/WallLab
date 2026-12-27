@@ -1,0 +1,253 @@
+version: 3
+run_id: wall_layer_ground_balanced_probe9_think4096_20261222
+dataset:
+  root: ../data/physion_plusplus/testdata_v1
+  cohort: configs/cohorts/probe9.json
+  sha256: 0e51f186e572c523668b8eb01a5b077430b7d2c6845524b0c93c084b30f8d785
+  pair_key: pair_id
+  expected_pairs: 9
+  on_invalid: fail
+models:
+  think4:
+    path: ../models/Qwen3-VL-4B-Thinking
+    dtype: bfloat16
+    attention: sdpa
+    min_free_gib: 12
+sampling:
+  t0:
+    anchor: first_wall_collision
+    offsets:
+    - 0
+    - 0
+    stride: 1
+    fps: 30
+    time: local
+  t11:
+    anchor: first_wall_collision
+    offsets:
+    - 11
+    - 11
+    stride: 1
+    fps: 30
+    time: local
+views:
+  post_first:
+    window: t0
+    layout: image
+    source: each
+    member: 1
+    crop: &id001
+    - 86
+    - 0
+    - 256
+    - 170
+    size:
+    - 256
+    - 256
+    labels:
+    - ''
+    separator: '
+
+      '
+  post_last:
+    window: t11
+    layout: image
+    source: each
+    member: 1
+    crop: *id001
+    size:
+    - 256
+    - 256
+    labels:
+    - ''
+    separator: '
+
+      '
+  flip_post_first:
+    window: t0
+    layout: image
+    source: each
+    member: 1
+    crop: *id001
+    size:
+    - 256
+    - 256
+    labels:
+    - ''
+    separator: '
+
+      '
+    flip: horizontal
+  flip_post_last:
+    window: t11
+    layout: image
+    source: each
+    member: 1
+    crop: *id001
+    size:
+    - 256
+    - 256
+    labels:
+    - ''
+    separator: '
+
+      '
+    flip: horizontal
+  gray_post_first:
+    window: t0
+    layout: image
+    source: each
+    member: 1
+    crop: *id001
+    size:
+    - 256
+    - 256
+    labels:
+    - ''
+    separator: '
+
+      '
+    hide_slots:
+    - 0
+    - 1
+  gray_post_last:
+    window: t11
+    layout: image
+    source: each
+    member: 1
+    crop: *id001
+    size:
+    - 256
+    - 256
+    labels:
+    - ''
+    separator: '
+
+      '
+    hide_slots:
+    - 0
+    - 1
+tasks:
+  grounding:
+    measure: wall_normal_distance
+    at: last_visible
+    compare: threshold
+    threshold: 999.0
+    mode: unlabeled
+prompts:
+  labels:
+  - ''
+  relations:
+    gt: dummy
+  templates:
+    center_prompt: 'Look at the image. Locate the center of the small moving object.
+
+      First write one short line: OBS: <where the object is>.
+
+      Then output a JSON object on the final line: {{"center": [x, y]}} with x and y normalized from 0 to 1000 from the top-left.
+
+      Do not add other text.'
+answers:
+  raw:
+    scoring: generate
+    tokens:
+    - JSON
+    - EMPTY
+    maps_to:
+    - true
+    - false
+    max_new_tokens: 2048
+    greedy: false
+    temperature: 0.6
+    top_p: 0.95
+    top_k: 20
+    repetition_penalty: 1.0
+    no_repeat_ngram_size: 24
+    seed: 1234
+    parse: (\bNEVERMATCH\b)
+    batch: 6
+defaults:
+  models:
+  - think4
+  orders:
+  - AB
+  relations:
+  - gt
+  answers:
+  - raw
+  interpolation: bicubic
+groups:
+- task: grounding
+  views:
+  - post_first
+  templates:
+  - center_prompt
+  orders:
+  - AB
+  relations:
+  - gt
+  answers:
+  - raw
+- task: grounding
+  views:
+  - post_last
+  templates:
+  - center_prompt
+  orders:
+  - AB
+  relations:
+  - gt
+  answers:
+  - raw
+- task: grounding
+  views:
+  - flip_post_first
+  templates:
+  - center_prompt
+  orders:
+  - AB
+  relations:
+  - gt
+  answers:
+  - raw
+- task: grounding
+  views:
+  - flip_post_last
+  templates:
+  - center_prompt
+  orders:
+  - AB
+  relations:
+  - gt
+  answers:
+  - raw
+- task: grounding
+  views:
+  - gray_post_first
+  templates:
+  - center_prompt
+  orders:
+  - AB
+  relations:
+  - gt
+  answers:
+  - raw
+- task: grounding
+  views:
+  - gray_post_last
+  templates:
+  - center_prompt
+  orders:
+  - AB
+  relations:
+  - gt
+  answers:
+  - raw
+statistics:
+  unit: pair_id
+  draws: 50000
+  seed: 20261215
+  contrasts: []
+reuse:
+  sources: []
+  on_miss: infer

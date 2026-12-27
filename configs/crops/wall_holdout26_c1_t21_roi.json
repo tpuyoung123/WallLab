@@ -1,0 +1,163 @@
+{
+  "format": 1,
+  "window": "t21",
+  "crops": {
+    "bouncy_wall_pp/bouncy_wall-zld=0-target=cube/0000": [
+      96,
+      0,
+      224,
+      96
+    ],
+    "bouncy_wall_pp/bouncy_wall-zld=0-target=cube/0001": [
+      96,
+      0,
+      224,
+      96
+    ],
+    "bouncy_wall_pp/bouncy_wall-zld=0-target=cube/0002": [
+      128,
+      0,
+      256,
+      96
+    ],
+    "bouncy_wall_pp/bouncy_wall-zld=0-target=dumbbell/0000": [
+      128,
+      0,
+      224,
+      96
+    ],
+    "bouncy_wall_pp/bouncy_wall-zld=0-target=dumbbell/0001": [
+      128,
+      0,
+      256,
+      128
+    ],
+    "bouncy_wall_pp/bouncy_wall-zld=0-target=dumbbell/0002": [
+      96,
+      0,
+      224,
+      96
+    ],
+    "bouncy_wall_pp/bouncy_wall-zld=0-target=pipe/0001": [
+      96,
+      0,
+      224,
+      128
+    ],
+    "bouncy_wall_pp/bouncy_wall-zld=0-target=pipe/0002": [
+      96,
+      0,
+      224,
+      128
+    ],
+    "bouncy_wall_pp/bouncy_wall-zld=0-target=pipe/0003": [
+      96,
+      0,
+      256,
+      128
+    ],
+    "bouncy_wall_pp/bouncy_wall-zld=0-target=pipe/0004": [
+      96,
+      0,
+      224,
+      160
+    ],
+    "bouncy_wall_pp/bouncy_wall-zld=2-target=bowl/0000": [
+      128,
+      0,
+      256,
+      128
+    ],
+    "bouncy_wall_pp/bouncy_wall-zld=2-target=cube/0000": [
+      128,
+      0,
+      224,
+      96
+    ],
+    "bouncy_wall_pp/bouncy_wall-zld=2-target=cube/0001": [
+      96,
+      0,
+      224,
+      96
+    ],
+    "bouncy_wall_pp/bouncy_wall-zld=2-target=cube/0002": [
+      128,
+      0,
+      224,
+      96
+    ],
+    "bouncy_wall_pp/bouncy_wall-zld=2-target=cube/0003": [
+      128,
+      0,
+      256,
+      96
+    ],
+    "bouncy_wall_pp/bouncy_wall-zld=2-target=cylinder/0000": [
+      96,
+      0,
+      256,
+      96
+    ],
+    "bouncy_wall_pp/bouncy_wall-zld=2-target=cylinder/0001": [
+      96,
+      0,
+      256,
+      128
+    ],
+    "bouncy_wall_pp/bouncy_wall-zld=2-target=cylinder/0002": [
+      96,
+      0,
+      256,
+      128
+    ],
+    "bouncy_wall_pp/bouncy_wall-zld=2-target=dumbbell/0000": [
+      96,
+      0,
+      224,
+      96
+    ],
+    "bouncy_wall_pp/bouncy_wall-zld=2-target=dumbbell/0001": [
+      128,
+      0,
+      256,
+      96
+    ],
+    "bouncy_wall_pp/bouncy_wall-zld=2-target=dumbbell/0002": [
+      96,
+      0,
+      256,
+      96
+    ],
+    "bouncy_wall_pp/bouncy_wall-zld=2-target=dumbbell/0003": [
+      96,
+      0,
+      224,
+      96
+    ],
+    "bouncy_wall_pp/bouncy_wall-zld=2-target=pentagon/0004": [
+      128,
+      0,
+      224,
+      96
+    ],
+    "bouncy_wall_pp/bouncy_wall-zld=2-target=pipe/0000": [
+      96,
+      0,
+      256,
+      128
+    ],
+    "bouncy_wall_pp/bouncy_wall-zld=2-target=pipe/0001": [
+      96,
+      0,
+      256,
+      96
+    ],
+    "bouncy_wall_pp/bouncy_wall-zld=2-target=pipe/0003": [
+      128,
+      0,
+      224,
+      128
+    ]
+  },
+  "sha256": "5ca2fd0481f0ca69ae8042247723983952c8e625374ff39e01f20121898358b8"
+}

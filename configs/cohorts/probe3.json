@@ -1,0 +1,136 @@
+{
+  "pairs": [
+    {
+      "pair_id": "bouncy_wall_pp/bouncy_wall-zld=0-target=bowl/0002",
+      "clips": [
+        {
+          "video": "bouncy_wall_pp-copy1/bouncy_wall-zld=0-target=bowl/0002_img.mp4",
+          "impact": 15,
+          "rgb_sha256": "b81110acb253efd7e2b958ae446c6a01d947be8ed41e778eaed31e16757e9f38",
+          "indices": [
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15,
+            16,
+            17,
+            18
+          ]
+        },
+        {
+          "video": "bouncy_wall_pp-copy0/bouncy_wall-zld=0-target=bowl/0002_img.mp4",
+          "impact": 15,
+          "rgb_sha256": "610a9dc17ad999017bbfe11bed08f0161d21bf90e172f51b67491e9ad9ebcdb1",
+          "indices": [
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15,
+            16,
+            17,
+            18
+          ]
+        }
+      ],
+      "verified_pair": true
+    },
+    {
+      "pair_id": "bouncy_wall_pp/bouncy_wall-zld=0-target=cylinder/0000",
+      "clips": [
+        {
+          "video": "bouncy_wall_pp-copy0/bouncy_wall-zld=0-target=cylinder/0000_img.mp4",
+          "impact": 15,
+          "rgb_sha256": "0df9ab136ae30592ea59b180f682b6dfe781c6d91139c3ed3ca7fd442930eeba",
+          "indices": [
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15,
+            16,
+            17,
+            18
+          ]
+        },
+        {
+          "video": "bouncy_wall_pp-copy1/bouncy_wall-zld=0-target=cylinder/0000_img.mp4",
+          "impact": 15,
+          "rgb_sha256": "85554b19c2967dd907b5cf293de5aaae3041d416ce900dd4e4429918c3102313",
+          "indices": [
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15,
+            16,
+            17,
+            18
+          ]
+        }
+      ],
+      "verified_pair": true
+    },
+    {
+      "pair_id": "bouncy_wall_pp/bouncy_wall-zld=0-target=pipe/0000",
+      "clips": [
+        {
+          "video": "bouncy_wall_pp-copy0/bouncy_wall-zld=0-target=pipe/0000_img.mp4",
+          "impact": 14,
+          "rgb_sha256": "61638424f94c2816a0f344a3cee5f7c3d58dd122ce3a480046185cb9bb169e01",
+          "indices": [
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15,
+            16,
+            17
+          ]
+        },
+        {
+          "video": "bouncy_wall_pp-copy1/bouncy_wall-zld=0-target=pipe/0000_img.mp4",
+          "impact": 14,
+          "rgb_sha256": "15deb2cf91fd7c3f36cdb181cae1978baf7349529961d29b3e271e3826fe0d83",
+          "indices": [
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15,
+            16,
+            17
+          ]
+        }
+      ],
+      "verified_pair": true
+    }
+  ]
+}

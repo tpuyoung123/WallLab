@@ -1,0 +1,83 @@
+schema: wall_lora_train_v1
+version: 1
+run_id: wall_stage2_mid_v4_instruct_lora_20261226
+dataset:
+  pilot: ../outputs/training_v4/pilot_v4.jsonl
+  pilot_sha256: ce1cf13a733c1298b071c732cecd2994d949791cddee13f0a08f8f24f8f6afd5
+  manifest: ../outputs/training_v4/manifest_v4.json
+  manifest_sha256: fad7395f8d2cae4f0eea87279e318968d48d762d1afd94300207b8ffb865d870
+  audit: ../outputs/training_v4/audit_report_v4.json
+  audit_sha256: f0dd0d89e8ea5018c4eabe8112fa70b335f6d4cd1dd38d20144c7d9cec8726b7
+  train_split: train
+  eval_split: dev
+  expect_train: 2740
+  expect_eval: 376
+model:
+  path: ../models/Qwen3-VL-4B-Instruct
+  dtype: bfloat16
+  attention: sdpa
+  min_free_gib: 24
+  local_files_only: true
+  chat_template: qwen3_vl_instruct
+lora:
+  rank: 16
+  alpha: 32
+  dropout: 0.05
+  bias: none
+  target_modules:
+  - q_proj
+  - k_proj
+  - v_proj
+  - o_proj
+  - gate_proj
+  - up_proj
+  - down_proj
+  freeze:
+    vision: true
+    merger: false
+    lm_head: true
+training:
+  objective: sft
+  train_on: assistant_only
+  loss_on_reasoning: false
+  mask_prompt_tokens: true
+  mask_vision_tokens: true
+  max_seq_length: 3072
+  epochs: 2
+  per_device_train_batch_size: 1
+  gradient_accumulation_steps: 32
+  learning_rate: 0.0001
+  optimizer: adamw_torch
+  adam_betas:
+  - 0.9
+  - 0.95
+  adam_epsilon: 1.0e-08
+  lr_scheduler_type: cosine
+  warmup_ratio: 0.03
+  weight_decay: 0.01
+  max_grad_norm: 1.0
+  gradient_checkpointing: true
+  shuffle: true
+  packing: false
+  dataloader_num_workers: 2
+  seed: 20261226
+  log_every_steps: 10
+  save_every_epochs: 1
+  save_total_limit: 2
+evaluation:
+  every_epochs: 1
+  max_new_tokens: 128
+  greedy: false
+  temperature: 0.7
+  top_p: 0.8
+  top_k: 20
+  repetition_penalty: 1.0
+  no_repeat_ngram_size: 24
+  seed: 1234
+  parse: ANSWER\s*[:：]\s*\**\s*([A-Za-z_]+)\b
+  metrics:
+  - parse_rate
+  - accuracy
+  - balanced_accuracy
+  - loop_rate
+  - mean_new_tokens

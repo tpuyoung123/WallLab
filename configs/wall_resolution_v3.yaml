@@ -1,0 +1,162 @@
+version: 3
+run_id: wall_resolution_v3_01
+dataset:
+  root: ../data/physion_plusplus/testdata_v1
+  cohort: configs/cohorts/wall18.json
+  sha256: d888bd4554f5c8b797ab9fb6f1bc4515328985189e9cc0757803cc34e32963b5
+  pair_key: pair_id
+  expected_pairs: 18
+  on_invalid: fail
+models:
+  q4:
+    path: ../models/Qwen3-VL-4B-Instruct
+    dtype: bfloat16
+    attention: sdpa
+    min_free_gib: 24
+sampling:
+  impact:
+    anchor: first_wall_collision
+    offsets:
+    - -8
+    - 3
+    stride: 1
+    fps: 30
+    time: local
+views:
+  full256:
+    window: impact
+    layout: dual_video
+    crop: null
+    size:
+    - 256
+    - 256
+  full512:
+    window: impact
+    layout: dual_video
+    crop: null
+    size:
+    - 512
+    - 512
+  roi256:
+    window: impact
+    layout: dual_video
+    crop:
+    - 96
+    - 0
+    - 224
+    - 128
+    size:
+    - 256
+    - 256
+  roi512:
+    window: impact
+    layout: dual_video
+    crop:
+    - 96
+    - 0
+    - 224
+    - 128
+    size:
+    - 512
+    - 512
+tasks:
+  current:
+    measure: wall_normal_distance
+    at: last_visible
+    compare: second_vs_first
+    mode: observed
+  future:
+    measure: wall_normal_distance
+    at:
+      anchor: first_wall_collision
+      ticks: 6
+    compare: second_vs_first
+    mode: forecast
+  transfer:
+    measure: wall_normal_distance
+    at:
+      anchor: first_wall_collision
+      ticks: 6
+    compare: second_vs_first
+    mode: matched_counterfactual
+    require: verified_pair
+prompts:
+  labels:
+  - 'Original trial (first clip): '
+  - ' Comparison trial (second clip): '
+  relations:
+    gt: farther from
+    lt: closer to
+  templates:
+    now: Compare the two actual trials at the last visible frame in each clip. Is the object in the second trial {relation} the wall than in the original trial? Answer only YES or NO.
+    later: Compare the two actual trials 0.2 seconds after impact in each clip. Will the object in the second trial be {relation} the wall than in the original trial? Answer only YES
+      or NO.
+    swap: An object hits a fixed wall head-on and rebounds freely. If the object has the bounciness shown in the second clip and everything else stays the same, will the object be {relation}
+      the wall 0.2 seconds after impact than in the original trial? Answer only YES or NO.
+answers:
+  binary:
+    scoring: next_token
+    tokens:
+    - 'YES'
+    - 'NO'
+    maps_to:
+    - true
+    - false
+    tie_epsilon: 0
+defaults:
+  models:
+  - q4
+  orders:
+  - AB
+  - BA
+  relations:
+  - gt
+  - lt
+  answers:
+  - binary
+  interpolation: bicubic
+groups:
+- task: current
+  templates:
+  - now
+  views:
+  - full256
+  - full512
+  - roi256
+  - roi512
+- task: future
+  templates:
+  - later
+  views:
+  - full256
+- task: transfer
+  templates:
+  - swap
+  views:
+  - full256
+statistics:
+  unit: pair_id
+  draws: 50000
+  seed: 20261215
+  contrasts:
+  - within: current
+    axis: view
+    reference: full256
+    levels:
+    - full512
+    - roi256
+    - roi512
+  - within: current
+    axis: view
+    reference: full512
+    levels:
+    - roi512
+  - within: current
+    axis: view
+    reference: roi256
+    levels:
+    - roi512
+reuse:
+  sources:
+  - ../test_results/wall_eval_yaml/wall_p5_resolution_20261215_01
+  on_miss: fail

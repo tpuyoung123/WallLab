@@ -1,0 +1,173 @@
+version: 3
+protocol: wall_layers_v6
+run_id: wall_e81_adapt
+dataset:
+  root: ../data/physion_plusplus/testdata_v1
+  cohort: configs/cohorts/wall45_window_3.json
+  sha256: e00c9d3722615df002e1b18244cc17d90082681e27493aa00f251a2afccfd6cd
+  pair_key: pair_id
+  expected_pairs: 45
+  on_invalid: fail
+models:
+  qwen3_4b_instruct:
+    path: ../models/Qwen3-VL-4B-Instruct
+    dtype: bfloat16
+    attention: sdpa
+    min_free_gib: 24
+    adapter: ../outputs/training_v4/runs/wall_stage2_mid_v4_instruct_lora_20261226/checkpoints/epoch_1
+sampling:
+  schedule: M_mid_81
+  fps: 30
+  time: native
+hide_from:
+  B0: null
+  M_mid: 16
+  B3: 0
+assistance:
+  arms:
+    E1:
+    - grid4
+    - direct
+    E2:
+    - grid4
+    - structured
+    E3:
+    - grid4
+    - rule
+    E4:
+    - grid2
+    - structured
+    E5:
+    - video
+    - structured
+    E6:
+    - video
+    - direct
+prompts:
+  E1: 'The two 4-by-4 grids show 32 frames in chronological order. Read each grid left to right, top to bottom.
+
+    The scene resets between two trials with the same moving object and the same upright wooden wall. The first
+    24 frames belong to the first trial. The last 8 frames show the second trial. Some frames may be replaced
+    by gray screens. The object approaches the wall with the same horizontal speed in both trials. The floor pad
+    has moved. In the final frame, the object highlighted in red is already moving toward the wall. The floor
+    pad is highlighted in yellow. After the video ends, will the object touch this pad in the second trial?
+
+    Give your best prediction even if some frames are hidden. Answer only YES or NO.'
+  E2: 'The two 4-by-4 grids show 32 frames in chronological order. Read each grid left to right, top to bottom.
+
+    The scene resets between two trials with the same moving object and the same upright wooden wall. The first
+    24 frames belong to the first trial. The last 8 frames show the second trial. Some frames may be replaced
+    by gray screens. The object approaches the wall with the same horizontal speed in both trials. The floor pad
+    has moved. In the final frame, the object highlighted in red is already moving toward the wall. The floor
+    pad is highlighted in yellow. After the video ends, will the object touch this pad in the second trial?
+
+    Use the first 16 frames to classify the rebound as NEAR (stays close to the wall) or FAR (moves far away from
+    the wall). Use OCCLUDED only if those 16 frames are all gray. Classify the yellow pad in the final frame as
+    NEAR or FAR relative to the wall.
+
+    Give your best prediction even if the rebound is hidden. Return exactly three lines, choosing one option per
+    line.
+
+    EARLY_REBOUND: NEAR or FAR or OCCLUDED
+
+    LATE_PAD: NEAR or FAR
+
+    ANSWER: YES or NO'
+  E3: 'The two 4-by-4 grids show 32 frames in chronological order. Read each grid left to right, top to bottom.
+
+    The scene resets between two trials with the same moving object and the same upright wooden wall. The first
+    24 frames belong to the first trial. The last 8 frames show the second trial. Some frames may be replaced
+    by gray screens. The object approaches the wall with the same horizontal speed in both trials. The floor pad
+    has moved. In the final frame, the object highlighted in red is already moving toward the wall. The floor
+    pad is highlighted in yellow. After the video ends, will the object touch this pad in the second trial?
+
+    Use the first 16 frames to classify the rebound as NEAR (stays close to the wall) or FAR (moves far away from
+    the wall). Use OCCLUDED only if those 16 frames are all gray. Classify the yellow pad in the final frame as
+    NEAR or FAR relative to the wall.
+
+    If the rebound is visible, answer YES when the rebound and pad categories match and NO when they differ.
+
+    Give your best prediction even if the rebound is hidden. Return exactly three lines, choosing one option per
+    line.
+
+    EARLY_REBOUND: NEAR or FAR or OCCLUDED
+
+    LATE_PAD: NEAR or FAR
+
+    ANSWER: YES or NO'
+  E4: 'The four grids each have 2 rows and 4 columns. They show 32 frames in chronological order. Read each grid
+    left to right, top to bottom.
+
+    The scene resets between two trials with the same moving object and the same upright wooden wall. The first
+    24 frames belong to the first trial. The last 8 frames show the second trial. Some frames may be replaced
+    by gray screens. The object approaches the wall with the same horizontal speed in both trials. The floor pad
+    has moved. In the final frame, the object highlighted in red is already moving toward the wall. The floor
+    pad is highlighted in yellow. After the video ends, will the object touch this pad in the second trial?
+
+    Use the first 16 frames to classify the rebound as NEAR (stays close to the wall) or FAR (moves far away from
+    the wall). Use OCCLUDED only if those 16 frames are all gray. Classify the yellow pad in the final frame as
+    NEAR or FAR relative to the wall.
+
+    Give your best prediction even if the rebound is hidden. Return exactly three lines, choosing one option per
+    line.
+
+    EARLY_REBOUND: NEAR or FAR or OCCLUDED
+
+    LATE_PAD: NEAR or FAR
+
+    ANSWER: YES or NO'
+  E5: 'The video shows 32 frames in chronological order.
+
+    The scene resets between two trials with the same moving object and the same upright wooden wall. The first
+    24 frames belong to the first trial. The last 8 frames show the second trial. Some frames may be replaced
+    by gray screens. The object approaches the wall with the same horizontal speed in both trials. The floor pad
+    has moved. In the final frame, the object highlighted in red is already moving toward the wall. The floor
+    pad is highlighted in yellow. After the video ends, will the object touch this pad in the second trial?
+
+    Use the first 16 frames to classify the rebound as NEAR (stays close to the wall) or FAR (moves far away from
+    the wall). Use OCCLUDED only if those 16 frames are all gray. Classify the yellow pad in the final frame as
+    NEAR or FAR relative to the wall.
+
+    Give your best prediction even if the rebound is hidden. Return exactly three lines, choosing one option per
+    line.
+
+    EARLY_REBOUND: NEAR or FAR or OCCLUDED
+
+    LATE_PAD: NEAR or FAR
+
+    ANSWER: YES or NO'
+  E6: 'The video shows 32 frames in chronological order.
+
+    The scene resets between two trials with the same moving object and the same upright wooden wall. The first
+    24 frames belong to the first trial. The last 8 frames show the second trial. Some frames may be replaced
+    by gray screens. The object approaches the wall with the same horizontal speed in both trials. The floor pad
+    has moved. In the final frame, the object highlighted in red is already moving toward the wall. The floor
+    pad is highlighted in yellow. After the video ends, will the object touch this pad in the second trial?
+
+    Give your best prediction even if some frames are hidden. Answer only YES or NO.'
+answers:
+  direct:
+    scoring: generate
+    tokens: &id001
+    - 'YES'
+    - 'NO'
+    maps_to: &id002
+    - true
+    - false
+    greedy: true
+    batch: 12
+    max_new_tokens: 64
+    parse: \A\s*(YES|NO)[.]?\s*\Z
+  structured:
+    scoring: generate
+    tokens: *id001
+    maps_to: *id002
+    greedy: true
+    batch: 12
+    max_new_tokens: 64
+    parse: "\\A\\s*EARLY_REBOUND[ \\t]*[:\uFF1A][ \\t]*(?:NEAR|FAR|OCCLUDED)[ \\t]*\\r?\\n[ \\t]*LATE_PAD[ \\\
+      t]*[:\uFF1A][ \\t]*(?:NEAR|FAR)[ \\t]*\\r?\\n[ \\t]*ANSWER[ \\t]*[:\uFF1A][ \\t]*(YES|NO)[.]?\\s*\\Z"
+statistics:
+  seed: 20261226
+  draws: 20000
+  contrasts: []

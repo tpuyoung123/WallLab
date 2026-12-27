@@ -1,0 +1,156 @@
+version: 3
+run_id: wall_ocp_cross_v5_20261226
+dataset:
+  root: ../data/physion_plusplus/testdata_v1
+  cohort: configs/cohorts/wall45_cross_v5.json
+  sha256: 4d0eba5f2a2878f0f1c3de97ef75fee643c4c49dd7abfd95d6a60ae586fb02ab
+  pair_key: pair_id
+  expected_pairs: 45
+  on_invalid: fail
+models:
+  qwen3_4b_instruct:
+    path: ../models/Qwen3-VL-4B-Instruct
+    dtype: bfloat16
+    attention: sdpa
+    min_free_gib: 24
+sampling:
+  cross_v5:
+    schedule: cross_v5
+    fps: 30
+    time: native
+views:
+  B0:
+    window: cross_v5
+    layout: video
+    source: each
+    crop: null
+    size:
+    - 256
+    - 256
+    labels:
+    - ''
+    separator: |2+
+
+  M_mid:
+    window: cross_v5
+    layout: video
+    source: each
+    crop: null
+    size:
+    - 256
+    - 256
+    labels:
+    - ''
+    separator: |2+
+
+    hide_slots:
+    - 16
+    - 24
+  B3:
+    window: cross_v5
+    layout: video
+    source: each
+    crop: null
+    size:
+    - 256
+    - 256
+    labels:
+    - ''
+    separator: |2+
+
+    hide_slots:
+    - 0
+    - 24
+tasks:
+  contact_single:
+    measure: contact
+    at: last_visible
+    compare: threshold
+    threshold: 0.5
+    mode: observed
+    early_slots: 16
+prompts:
+  labels:
+  - 'Clip A: '
+  - 'Clip B: '
+  relations:
+    gt: contact
+  templates:
+    P0: After the video ends, will the red-highlighted object contact the yellow-highlighted object? The final frame identifies both objects.
+      Answer YES or NO.
+    P1: The scene resets between two trials with the same moving object. Some frames may be hidden. Use the final frame to identify the object
+      highlighted in red and the floor pad highlighted in yellow. The pad has moved. After the video ends, will the object touch the pad
+      in its new position? Answer YES or NO.
+    P2: |-
+      The scene resets between two trials with the same moving object. Some frames may be hidden. Use the final frame to identify the object highlighted in red and the floor pad highlighted in yellow. The pad has moved.
+      Use the first trial to judge how far the object rebounds from the wooden wall. Consider the greatest distance seen after impact in the first 16 frames. If those frames are completely gray, report OCCLUDED for the early rebound. In the last frame, the object is already moving toward the wall. Compare the rebound with the pad's new position. The object may fall short or overshoot.
+      After the video ends, will the object touch the pad in its new position? Always choose YES or NO, even if the early trial is hidden.
+      Respond using exactly three lines:
+      EARLY_REBOUND: NEAR, FAR, or OCCLUDED
+      LATE_PAD: NEAR or FAR
+      ANSWER: YES or NO
+answers:
+  binary:
+    scoring: generate
+    tokens:
+    - 'YES'
+    - 'NO'
+    maps_to:
+    - true
+    - false
+    max_new_tokens: 64
+    greedy: true
+    seed: 20261226
+    batch: 6
+    parse: "(?im)^\\s*(?:ANSWER\\s*[:\uFF1A]\\s*)?\\**(YES|NO)\\b"
+    record_yesno_logits: true
+defaults:
+  models:
+  - qwen3_4b_instruct
+  orders:
+  - AB
+  relations:
+  - gt
+  answers:
+  - binary
+  interpolation: bicubic
+groups:
+- task: contact_single
+  templates:
+  - P0
+  - P1
+  - P2
+  views:
+  - B0
+  - M_mid
+  - B3
+statistics:
+  unit: pair_id
+  draws: 50000
+  seed: 20261226
+  contrasts:
+  - within: contact_single
+    axis: view
+    reference: B0
+    levels:
+    - M_mid
+    - B3
+  - within: contact_single
+    axis: view
+    reference: M_mid
+    levels:
+    - B3
+  - within: contact_single
+    axis: template
+    reference: P0
+    levels:
+    - P1
+    - P2
+  - within: contact_single
+    axis: template
+    reference: P1
+    levels:
+    - P2
+reuse:
+  sources: []
+  on_miss: infer

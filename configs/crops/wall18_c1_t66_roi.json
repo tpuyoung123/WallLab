@@ -1,0 +1,115 @@
+{
+  "format": 1,
+  "window": "t66",
+  "crops": {
+    "bouncy_wall_pp/bouncy_wall-zld=0-target=bowl/0000": [
+      64,
+      32,
+      256,
+      192
+    ],
+    "bouncy_wall_pp/bouncy_wall-zld=0-target=bowl/0001": [
+      32,
+      32,
+      256,
+      192
+    ],
+    "bouncy_wall_pp/bouncy_wall-zld=0-target=bowl/0002": [
+      32,
+      32,
+      256,
+      192
+    ],
+    "bouncy_wall_pp/bouncy_wall-zld=0-target=bowl/0003": [
+      64,
+      0,
+      224,
+      96
+    ],
+    "bouncy_wall_pp/bouncy_wall-zld=0-target=bowl/0004": [
+      32,
+      0,
+      224,
+      192
+    ],
+    "bouncy_wall_pp/bouncy_wall-zld=0-target=cylinder/0000": [
+      32,
+      32,
+      256,
+      192
+    ],
+    "bouncy_wall_pp/bouncy_wall-zld=0-target=cylinder/0001": [
+      32,
+      64,
+      256,
+      192
+    ],
+    "bouncy_wall_pp/bouncy_wall-zld=0-target=cylinder/0002": [
+      32,
+      32,
+      256,
+      192
+    ],
+    "bouncy_wall_pp/bouncy_wall-zld=0-target=pentagon/0000": [
+      64,
+      32,
+      256,
+      192
+    ],
+    "bouncy_wall_pp/bouncy_wall-zld=0-target=pentagon/0002": [
+      0,
+      32,
+      256,
+      192
+    ],
+    "bouncy_wall_pp/bouncy_wall-zld=0-target=pipe/0000": [
+      0,
+      0,
+      256,
+      192
+    ],
+    "bouncy_wall_pp/bouncy_wall-zld=2-target=bowl/0002": [
+      0,
+      64,
+      224,
+      192
+    ],
+    "bouncy_wall_pp/bouncy_wall-zld=2-target=cylinder/0003": [
+      0,
+      64,
+      256,
+      192
+    ],
+    "bouncy_wall_pp/bouncy_wall-zld=2-target=cylinder/0004": [
+      0,
+      64,
+      224,
+      192
+    ],
+    "bouncy_wall_pp/bouncy_wall-zld=2-target=pentagon/0000": [
+      64,
+      32,
+      224,
+      192
+    ],
+    "bouncy_wall_pp/bouncy_wall-zld=2-target=pentagon/0001": [
+      0,
+      0,
+      256,
+      192
+    ],
+    "bouncy_wall_pp/bouncy_wall-zld=2-target=pentagon/0003": [
+      96,
+      32,
+      224,
+      192
+    ],
+    "bouncy_wall_pp/bouncy_wall-zld=2-target=pipe/0002": [
+      64,
+      32,
+      224,
+      192
+    ]
+  },
+  "sha256": "ce2db02a6fb8b45376a76135e9f22eb49e6804134471bc5eec9e8e52701e7f87"
+}

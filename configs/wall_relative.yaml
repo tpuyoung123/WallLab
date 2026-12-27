@@ -1,0 +1,394 @@
+version: 3
+run_id: wall_relative_20261215_01
+dataset:
+  pair_key: pair_id
+  expected_pairs: 16
+  on_invalid: fail
+  layouts:
+  - pair_id: L01
+    object_y: 253
+    conditions:
+      matched:
+        object_x: [94, 202]
+        wall_x: [321, 321]
+      congruent:
+        object_x: [94, 202]
+        wall_x: [294, 348]
+      conflict:
+        object_x: [94, 202]
+        wall_x: [240, 402]
+      wall_near:
+        object_x: [148, 148]
+        wall_x: [321, 267]
+      wall_far:
+        object_x: [148, 148]
+        wall_x: [321, 375]
+  - pair_id: L02
+    object_y: 219
+    conditions:
+      matched:
+        object_x: [91, 227]
+        wall_x: [355, 355]
+      congruent:
+        object_x: [91, 227]
+        wall_x: [321, 389]
+      conflict:
+        object_x: [91, 227]
+        wall_x: [253, 457]
+      wall_near:
+        object_x: [159, 159]
+        wall_x: [355, 287]
+      wall_far:
+        object_x: [159, 159]
+        wall_x: [355, 423]
+  - pair_id: L03
+    object_y: 208
+    conditions:
+      matched:
+        object_x: [57, 193]
+        wall_x: [297, 297]
+      congruent:
+        object_x: [57, 193]
+        wall_x: [263, 331]
+      conflict:
+        object_x: [57, 193]
+        wall_x: [195, 399]
+      wall_near:
+        object_x: [125, 125]
+        wall_x: [297, 229]
+      wall_far:
+        object_x: [125, 125]
+        wall_x: [297, 365]
+  - pair_id: L04
+    object_y: 248
+    conditions:
+      matched:
+        object_x: [117, 237]
+        wall_x: [327, 327]
+      congruent:
+        object_x: [117, 237]
+        wall_x: [297, 357]
+      conflict:
+        object_x: [117, 237]
+        wall_x: [237, 417]
+      wall_near:
+        object_x: [177, 177]
+        wall_x: [327, 267]
+      wall_far:
+        object_x: [177, 177]
+        wall_x: [327, 387]
+  - pair_id: L05
+    object_y: 290
+    conditions:
+      matched:
+        object_x: [62, 206]
+        wall_x: [327, 327]
+      congruent:
+        object_x: [62, 206]
+        wall_x: [291, 363]
+      conflict:
+        object_x: [62, 206]
+        wall_x: [219, 435]
+      wall_near:
+        object_x: [134, 134]
+        wall_x: [327, 255]
+      wall_far:
+        object_x: [134, 134]
+        wall_x: [327, 399]
+  - pair_id: L06
+    object_y: 299
+    conditions:
+      matched:
+        object_x: [110, 250]
+        wall_x: [347, 347]
+      congruent:
+        object_x: [110, 250]
+        wall_x: [312, 382]
+      conflict:
+        object_x: [110, 250]
+        wall_x: [242, 452]
+      wall_near:
+        object_x: [180, 180]
+        wall_x: [347, 277]
+      wall_far:
+        object_x: [180, 180]
+        wall_x: [347, 417]
+  - pair_id: L07
+    object_y: 201
+    conditions:
+      matched:
+        object_x: [91, 243]
+        wall_x: [349, 349]
+      congruent:
+        object_x: [91, 243]
+        wall_x: [311, 387]
+      conflict:
+        object_x: [91, 243]
+        wall_x: [235, 463]
+      wall_near:
+        object_x: [167, 167]
+        wall_x: [349, 273]
+      wall_far:
+        object_x: [167, 167]
+        wall_x: [349, 425]
+  - pair_id: L08
+    object_y: 234
+    conditions:
+      matched:
+        object_x: [116, 220]
+        wall_x: [352, 352]
+      congruent:
+        object_x: [116, 220]
+        wall_x: [326, 378]
+      conflict:
+        object_x: [116, 220]
+        wall_x: [274, 430]
+      wall_near:
+        object_x: [168, 168]
+        wall_x: [352, 300]
+      wall_far:
+        object_x: [168, 168]
+        wall_x: [352, 404]
+  - pair_id: L09
+    object_y: 284
+    conditions:
+      matched:
+        object_x: [81, 229]
+        wall_x: [346, 346]
+      congruent:
+        object_x: [81, 229]
+        wall_x: [309, 383]
+      conflict:
+        object_x: [81, 229]
+        wall_x: [235, 457]
+      wall_near:
+        object_x: [155, 155]
+        wall_x: [346, 272]
+      wall_far:
+        object_x: [155, 155]
+        wall_x: [346, 420]
+  - pair_id: L10
+    object_y: 298
+    conditions:
+      matched:
+        object_x: [136, 248]
+        wall_x: [372, 372]
+      congruent:
+        object_x: [136, 248]
+        wall_x: [344, 400]
+      conflict:
+        object_x: [136, 248]
+        wall_x: [288, 456]
+      wall_near:
+        object_x: [192, 192]
+        wall_x: [372, 316]
+      wall_far:
+        object_x: [192, 192]
+        wall_x: [372, 428]
+  - pair_id: L11
+    object_y: 292
+    conditions:
+      matched:
+        object_x: [95, 203]
+        wall_x: [342, 342]
+      congruent:
+        object_x: [95, 203]
+        wall_x: [315, 369]
+      conflict:
+        object_x: [95, 203]
+        wall_x: [261, 423]
+      wall_near:
+        object_x: [149, 149]
+        wall_x: [342, 288]
+      wall_far:
+        object_x: [149, 149]
+        wall_x: [342, 396]
+  - pair_id: L12
+    object_y: 241
+    conditions:
+      matched:
+        object_x: [120, 236]
+        wall_x: [358, 358]
+      congruent:
+        object_x: [120, 236]
+        wall_x: [329, 387]
+      conflict:
+        object_x: [120, 236]
+        wall_x: [271, 445]
+      wall_near:
+        object_x: [178, 178]
+        wall_x: [358, 300]
+      wall_far:
+        object_x: [178, 178]
+        wall_x: [358, 416]
+  - pair_id: L13
+    object_y: 265
+    conditions:
+      matched:
+        object_x: [131, 247]
+        wall_x: [346, 346]
+      congruent:
+        object_x: [131, 247]
+        wall_x: [317, 375]
+      conflict:
+        object_x: [131, 247]
+        wall_x: [259, 433]
+      wall_near:
+        object_x: [189, 189]
+        wall_x: [346, 288]
+      wall_far:
+        object_x: [189, 189]
+        wall_x: [346, 404]
+  - pair_id: L14
+    object_y: 311
+    conditions:
+      matched:
+        object_x: [59, 187]
+        wall_x: [306, 306]
+      congruent:
+        object_x: [59, 187]
+        wall_x: [274, 338]
+      conflict:
+        object_x: [59, 187]
+        wall_x: [210, 402]
+      wall_near:
+        object_x: [123, 123]
+        wall_x: [306, 242]
+      wall_far:
+        object_x: [123, 123]
+        wall_x: [306, 370]
+  - pair_id: L15
+    object_y: 203
+    conditions:
+      matched:
+        object_x: [63, 207]
+        wall_x: [325, 325]
+      congruent:
+        object_x: [63, 207]
+        wall_x: [289, 361]
+      conflict:
+        object_x: [63, 207]
+        wall_x: [217, 433]
+      wall_near:
+        object_x: [135, 135]
+        wall_x: [325, 253]
+      wall_far:
+        object_x: [135, 135]
+        wall_x: [325, 397]
+  - pair_id: L16
+    object_y: 254
+    conditions:
+      matched:
+        object_x: [68, 212]
+        wall_x: [322, 322]
+      congruent:
+        object_x: [68, 212]
+        wall_x: [286, 358]
+      conflict:
+        object_x: [68, 212]
+        wall_x: [214, 430]
+      wall_near:
+        object_x: [140, 140]
+        wall_x: [322, 250]
+      wall_far:
+        object_x: [140, 140]
+        wall_x: [322, 394]
+models:
+  4B:
+    path: ../models/Qwen3-VL-4B-Instruct
+    dtype: bfloat16
+    attention: sdpa
+    min_free_gib: 24
+  8B:
+    path: ../models/Qwen3-VL-8B-Instruct
+    dtype: bfloat16
+    attention: sdpa
+    min_free_gib: 32
+sampling: {}
+views:
+  ab:
+    scene: studio
+    layout: dual_image
+    labels: ['Image A: ', ' Image B: ']
+  ba:
+    scene: studio
+    layout: dual_image
+    labels: ['Image B: ', ' Image A: ']
+tasks:
+  distance:
+    measure: wall_normal_distance
+    at: last_visible
+    compare: second_vs_first
+    mode: observed
+    relations:
+      gt: farther from
+      lt: closer to
+prompts:
+  labels: []
+  relations:
+    gt: farther from
+    lt: closer to
+  templates:
+    direct: In which image is the red object {relation} the dark wall? Answer only A or B.
+answers:
+  first_a:
+    scoring: next_token
+    tokens: [A, B]
+    maps_to: [false, true]
+    tie_epsilon: 0
+  first_b:
+    scoring: next_token
+    tokens: [A, B]
+    maps_to: [true, false]
+    tie_epsilon: 0
+defaults:
+  models: [4B, 8B]
+  orders: [AB, BA]
+  relations: [gt, lt]
+  answers: [first_a]
+  interpolation: bicubic
+groups:
+- task: distance
+  views: [ab]
+  templates: [direct]
+  answers: [first_a]
+- task: distance
+  views: [ba]
+  templates: [direct]
+  answers: [first_b]
+statistics:
+  unit: pair_id
+  draws: 50000
+  seed: 20261215
+  contrasts:
+  - within: distance
+    axis: model
+    reference: 4B
+    levels: [8B]
+reuse:
+  sources: []
+  on_miss: infer
+scenes:
+  studio:
+    source: orthographic_pair
+    resolution: [512, 512]
+    background: [243, 245, 248]
+    target_color: [226, 42, 32]
+    wall_color: [44, 55, 71]
+    radius: 30
+    wall_half_width: 16
+    wall_half_height: 190
+    min_gap: 40
+    min_difference: 52
+    min_border: 16
+    sides: [right, left]
+    roles:
+      matched: fixed_wall
+      congruent: congruent
+      conflict: conflict
+      wall_near: fixed_object
+      wall_far: fixed_object
+    counterfactuals:
+    - [matched, conflict]
+    - [congruent, conflict]
+    - [wall_near, wall_far]

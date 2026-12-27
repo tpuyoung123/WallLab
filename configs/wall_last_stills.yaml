@@ -1,0 +1,162 @@
+version: 3
+run_id: wall_last_stills_20261215_02
+dataset:
+  root: ../data/physion_plusplus/testdata_v1
+  cohort: configs/cohorts/wall18.json
+  sha256: d888bd4554f5c8b797ab9fb6f1bc4515328985189e9cc0757803cc34e32963b5
+  pair_key: pair_id
+  expected_pairs: 18
+  on_invalid: fail
+models:
+  q4:
+    path: ../models/Qwen3-VL-4B-Instruct
+    dtype: bfloat16
+    attention: sdpa
+    min_free_gib: 24
+sampling:
+  t3:
+    anchor: first_wall_collision
+    offsets:
+    - 3
+    - 3
+    stride: 1
+    fps: 30
+    time: local
+  t21:
+    anchor: first_wall_collision
+    offsets:
+    - 21
+    - 21
+    stride: 1
+    fps: 30
+    time: local
+  t66:
+    anchor: first_wall_collision
+    offsets:
+    - 66
+    - 66
+    stride: 1
+    fps: 30
+    time: local
+views:
+  images_t3:
+    window: t3
+    layout: dual_image
+    crop: null
+    size:
+    - 256
+    - 256
+  images_t21:
+    window: t21
+    layout: dual_image
+    crop: null
+    size:
+    - 256
+    - 256
+  images_t66:
+    window: t66
+    layout: dual_image
+    crop: null
+    size:
+    - 256
+    - 256
+  panel_t3:
+    window: t3
+    layout: side_by_side
+    crop: null
+    size:
+    - 256
+    - 256
+    labels:
+    - ''
+  panel_t21:
+    window: t21
+    layout: side_by_side
+    crop: null
+    size:
+    - 256
+    - 256
+    labels:
+    - ''
+  panel_t66:
+    window: t66
+    layout: side_by_side
+    crop: null
+    size:
+    - 256
+    - 256
+    labels:
+    - ''
+tasks:
+  current:
+    measure: wall_normal_distance
+    at: last_visible
+    compare: second_vs_first
+    mode: observed
+prompts:
+  labels:
+  - 'First image: '
+  - ' Second image: '
+  relations:
+    gt: farther from
+    lt: closer to
+  templates:
+    images: Is the small object in the second image {relation} the wooden wall than the small object in the first image? Answer only YES or NO.
+    panel: Is the small object in the right panel {relation} the wooden wall than the small object in the left panel? Answer only YES or NO.
+answers:
+  binary:
+    scoring: next_token
+    tokens:
+    - 'YES'
+    - 'NO'
+    maps_to:
+    - true
+    - false
+    tie_epsilon: 0
+defaults:
+  models:
+  - q4
+  orders:
+  - AB
+  - BA
+  relations:
+  - gt
+  - lt
+  answers:
+  - binary
+  interpolation: bicubic
+groups:
+- task: current
+  templates:
+  - images
+  views:
+  - images_t3
+  - images_t21
+  - images_t66
+- task: current
+  templates:
+  - panel
+  views:
+  - panel_t3
+  - panel_t21
+  - panel_t66
+statistics:
+  unit: pair_id
+  draws: 50000
+  seed: 20261215
+  contrasts:
+  - within: current
+    axis: view
+    reference: images_t3
+    levels:
+    - images_t21
+    - images_t66
+  - within: current
+    axis: view
+    reference: panel_t3
+    levels:
+    - panel_t21
+    - panel_t66
+reuse:
+  sources: []
+  on_miss: infer

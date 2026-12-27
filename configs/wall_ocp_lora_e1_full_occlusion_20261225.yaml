@@ -1,0 +1,111 @@
+version: 3
+run_id: wall_ocp_lora_e1_full_occlusion_20261225
+dataset:
+  root: ../data/physion_plusplus/testdata_v1
+  cohort: configs/cohorts/wall45_original.json
+  sha256: 28a0d34323aa0c8983d4d5102f15fa4ce7feb01f33f3e38497d5689fc49a333f
+  pair_key: pair_id
+  expected_pairs: 45
+  on_invalid: fail
+models:
+  lora_e1:
+    path: ../models/Qwen3-VL-4B-Thinking
+    adapter: ../outputs/training_v1/runs/wall_stage1_pilot_lora_20261222/checkpoints/epoch_1
+    dtype: bfloat16
+    attention: sdpa
+    min_free_gib: 24
+sampling:
+  original:
+    schedule: original
+    fps: 30
+    time: native
+views:
+  B0:
+    window: original
+    layout: video
+    source: each
+    crop: null
+    size:
+    - 256
+    - 256
+    labels:
+    - ''
+    separator: "\n"
+  B3:
+    window: original
+    layout: video
+    source: each
+    crop: null
+    size:
+    - 256
+    - 256
+    labels:
+    - ''
+    separator: "\n"
+    hide_slots:
+    - 0
+    - 22
+tasks:
+  contact:
+    measure: contact
+    at: last_visible
+    compare: threshold
+    threshold: 0.5
+    mode: observed
+prompts:
+  labels:
+  - 'Original trial (first clip): '
+  - ' Comparison trial (second clip): '
+  relations:
+    gt: farther from
+  templates:
+    obs_ocp: "After the video ends, will the red-highlighted object contact the yellow-highlighted object? The final frame identifies both objects.\nFirst write at most two short observation lines about what is visible in the clip.\nThen write a final line: ANSWER: YES if the red-highlighted object will contact the yellow-highlighted object after the video ends, otherwise ANSWER: NO."
+answers:
+  gen_yesno:
+    scoring: generate
+    tokens:
+    - 'YES'
+    - 'NO'
+    maps_to:
+    - true
+    - false
+    max_new_tokens: 512
+    greedy: false
+    temperature: 0.6
+    top_p: 0.95
+    top_k: 20
+    repetition_penalty: 1.0
+    no_repeat_ngram_size: 24
+    seed: 1234
+    parse: 'ANSWER\s*[:：]\s*\**\s*(YES|NO)\b'
+    batch: 4
+defaults:
+  models:
+  - lora_e1
+  orders:
+  - AB
+  relations:
+  - gt
+  answers:
+  - gen_yesno
+  interpolation: bicubic
+groups:
+- task: contact
+  templates:
+  - obs_ocp
+  views:
+  - B0
+  - B3
+statistics:
+  unit: pair_id
+  draws: 50000
+  seed: 20261215
+  contrasts:
+  - within: contact
+    axis: view
+    reference: B0
+    levels:
+    - B3
+reuse:
+  sources: []
+  on_miss: infer

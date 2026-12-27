@@ -1,0 +1,136 @@
+version: 3
+run_id: wall_window_3_base
+dataset:
+  root: ../data/physion_plusplus/testdata_v1
+  cohort: configs/cohorts/wall45_window_3.json
+  sha256: e00c9d3722615df002e1b18244cc17d90082681e27493aa00f251a2afccfd6cd
+  pair_key: pair_id
+  expected_pairs: 45
+  on_invalid: fail
+models:
+  qwen3_4b_instruct:
+    path: ../models/Qwen3-VL-4B-Instruct
+    dtype: bfloat16
+    attention: sdpa
+    min_free_gib: 24
+sampling:
+  M_mid_81:
+    schedule: M_mid_81
+    fps: 30
+    time: native
+  M_mid_110:
+    schedule: M_mid_110
+    fps: 30
+    time: native
+  M_mid_130:
+    schedule: M_mid_130
+    fps: 30
+    time: native
+views:
+  M_mid_81:
+    window: M_mid_81
+    layout: video
+    source: each
+    crop: null
+    size: &id001
+    - 256
+    - 256
+    labels: &id002
+    - ''
+    separator: '
+
+      '
+    hide_slots: &id003
+    - 16
+    - 24
+  M_mid_110:
+    window: M_mid_110
+    layout: video
+    source: each
+    crop: null
+    size: *id001
+    labels: *id002
+    separator: '
+
+      '
+    hide_slots: *id003
+  M_mid_130:
+    window: M_mid_130
+    layout: video
+    source: each
+    crop: null
+    size: *id001
+    labels: *id002
+    separator: '
+
+      '
+    hide_slots: *id003
+tasks:
+  contact_single:
+    measure: contact
+    at: last_visible
+    compare: threshold
+    threshold: 0.5
+    mode: observed
+    early_slots: 16
+prompts:
+  labels:
+  - 'Clip A: '
+  - 'Clip B: '
+  relations:
+    gt: contact
+  templates:
+    L7: The scene resets between two trials with the same moving object. Some frames may be hidden. Use the final
+      frame to identify the object highlighted in red and the floor pad highlighted in yellow. The pad has moved.
+      After the video ends, will the object touch the pad in its new position? Answer YES or NO.
+answers:
+  binary:
+    scoring: generate
+    tokens:
+    - 'YES'
+    - 'NO'
+    maps_to:
+    - true
+    - false
+    greedy: true
+    batch: 4
+    max_new_tokens: 24
+    parse: "\\A\\s*(?:ANSWER\\s*[:\uFF1A]\\s*)?(YES|NO)\\s*[.]?\\s*\\Z"
+    record_yesno_logits: true
+defaults:
+  models:
+  - qwen3_4b_instruct
+  orders:
+  - AB
+  relations:
+  - gt
+  answers:
+  - binary
+  interpolation: bicubic
+groups:
+- task: contact_single
+  templates:
+  - L7
+  views:
+  - M_mid_81
+  - M_mid_110
+  - M_mid_130
+statistics:
+  unit: pair_id
+  draws: 50000
+  seed: 20261226
+  contrasts:
+  - within: contact_single
+    axis: view
+    reference: M_mid_81
+    levels:
+    - M_mid_110
+    - M_mid_130
+  - within: contact_single
+    axis: view
+    reference: M_mid_110
+    levels:
+    - M_mid_130
+reuse:
+  sources: []
+  on_miss: infer

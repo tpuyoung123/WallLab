@@ -1,0 +1,341 @@
+version: 3
+run_id: wall_layer_min3_probe9_think4096_20261220
+dataset:
+  root: ../data/physion_plusplus/testdata_v1
+  cohort: configs/cohorts/probe9.json
+  sha256: 0e51f186e572c523668b8eb01a5b077430b7d2c6845524b0c93c084b30f8d785
+  pair_key: pair_id
+  expected_pairs: 9
+  on_invalid: fail
+models:
+  think4:
+    path: ../models/Qwen3-VL-4B-Thinking
+    dtype: bfloat16
+    attention: sdpa
+    min_free_gib: 24
+sampling:
+  pre12:
+    anchor: first_wall_collision
+    offsets:
+    - -12
+    - -1
+    stride: 1
+    fps: 30
+    time: local
+  post12:
+    anchor: first_wall_collision
+    offsets:
+    - 0
+    - 11
+    stride: 1
+    fps: 30
+    time: local
+  impact12:
+    anchor: first_wall_collision
+    offsets:
+    - -8
+    - 3
+    stride: 1
+    fps: 30
+    time: local
+views:
+  video_pre12_high:
+    window: pre12
+    layout: video
+    source: each
+    member: 1
+    crop: null
+    size:
+    - 256
+    - 256
+    labels:
+    - ''
+    separator: '
+
+      '
+  video_post12_high:
+    window: post12
+    layout: video
+    source: each
+    member: 1
+    crop: null
+    size:
+    - 256
+    - 256
+    labels:
+    - ''
+    separator: '
+
+      '
+  video_impact12_high:
+    window: impact12
+    layout: video
+    source: each
+    member: 1
+    crop: null
+    size:
+    - 256
+    - 256
+    labels:
+    - ''
+    separator: '
+
+      '
+tasks:
+  post_direction:
+    measure: reversal
+    at: last_visible
+    compare: threshold
+    threshold: 0.5
+    mode: observed
+  approach_direction:
+    measure: reversal
+    at: last_visible
+    compare: threshold
+    threshold: 0.5
+    mode: observed
+  speed_slower:
+    measure: rebound_ratio
+    at: last_visible
+    compare: threshold
+    threshold: 1.0
+    mode: observed
+  next_distance:
+    measure: distance_delta
+    at: last_visible
+    compare: threshold
+    threshold: 0.0
+    mode: observed
+prompts:
+  labels:
+  - ''
+  relations:
+    gt: greater than
+    lt: less than
+  templates:
+    dir_post_A_away: 'Watch the video clip. Immediately after the small object hits the wooden wall, which direction does it move?
+
+      A: away from the wall
+
+      B: toward the wall
+
+      First write at most one short observation line, then write a final line: ANSWER: A or ANSWER: B.'
+    dir_post_A_toward: 'Watch the video clip. Immediately after the small object hits the wooden wall, which direction does it move?
+
+      A: toward the wall
+
+      B: away from the wall
+
+      First write at most one short observation line, then write a final line: ANSWER: A or ANSWER: B.'
+    dir_pre_A_toward: 'Watch the video clip. Just before the small object hits the wooden wall, which direction is it moving?
+
+      A: toward the wall
+
+      B: away from the wall
+
+      First write at most one short observation line, then write a final line: ANSWER: A or ANSWER: B.'
+    dir_pre_A_away: 'Watch the video clip. Just before the small object hits the wooden wall, which direction is it moving?
+
+      A: away from the wall
+
+      B: toward the wall
+
+      First write at most one short observation line, then write a final line: ANSWER: A or ANSWER: B.'
+    speed_A_slower: 'Watch the video clip. Compare the object''s speed along the direction perpendicular to the wall just after the impact with its speed just before the impact.
+
+      Immediately after the impact, is it moving
+
+      A: more slowly than before the impact
+
+      B: more quickly than before the impact
+
+      First write at most one short observation line, then write a final line: ANSWER: A or ANSWER: B.'
+    speed_A_quicker: 'Watch the video clip. Compare the object''s speed along the direction perpendicular to the wall just after the impact with its speed just before the impact.
+
+      Immediately after the impact, is it moving
+
+      A: more quickly than before the impact
+
+      B: more slowly than before the impact
+
+      First write at most one short observation line, then write a final line: ANSWER: A or ANSWER: B.'
+    next_A_increase: 'Look at the video clip. It ends shortly after the small object bounced off the wooden wall.
+
+      During the next few frames after the clip ends, what happens to the distance between the small object and the wooden wall?
+
+      A: the distance increases
+
+      B: the distance decreases
+
+      First write at most one short observation line, then write a final line: ANSWER: A or ANSWER: B.'
+    next_A_decrease: 'Look at the video clip. It ends shortly after the small object bounced off the wooden wall.
+
+      During the next few frames after the clip ends, what happens to the distance between the small object and the wooden wall?
+
+      A: the distance decreases
+
+      B: the distance increases
+
+      First write at most one short observation line, then write a final line: ANSWER: A or ANSWER: B.'
+answers:
+  ab_A_true:
+    scoring: generate
+    tokens:
+    - A
+    - B
+    maps_to:
+    - true
+    - false
+    max_new_tokens: 4096
+    greedy: false
+    temperature: 0.6
+    top_p: 0.95
+    top_k: 20
+    repetition_penalty: 1.0
+    no_repeat_ngram_size: 24
+    stop_strings:
+    - '
+
+      ANSWER: A'
+    - '
+
+      ANSWER: B'
+    - 'ANSWER: A'
+    - 'ANSWER: B'
+    seed: 1234
+    parse: (?:ANSWER\s*[:：]\s*\**\s*|(?:\n|^)[ \t]*\**\s*)(A|B)\**\s*[.!]?\s*$
+    batch: 6
+  ab_B_true:
+    scoring: generate
+    tokens:
+    - A
+    - B
+    maps_to:
+    - false
+    - true
+    max_new_tokens: 4096
+    greedy: false
+    temperature: 0.6
+    top_p: 0.95
+    top_k: 20
+    repetition_penalty: 1.0
+    no_repeat_ngram_size: 24
+    stop_strings:
+    - '
+
+      ANSWER: A'
+    - '
+
+      ANSWER: B'
+    - 'ANSWER: A'
+    - 'ANSWER: B'
+    seed: 1234
+    parse: (?:ANSWER\s*[:：]\s*\**\s*|(?:\n|^)[ \t]*\**\s*)(A|B)\**\s*[.!]?\s*$
+    batch: 6
+defaults:
+  models:
+  - think4
+  orders:
+  - AB
+  relations:
+  - gt
+  answers:
+  - ab_A_true
+  interpolation: bicubic
+groups:
+- task: post_direction
+  views:
+  - video_post12_high
+  templates:
+  - dir_post_A_away
+  orders:
+  - AB
+  relations:
+  - gt
+  answers:
+  - ab_A_true
+- task: post_direction
+  views:
+  - video_post12_high
+  templates:
+  - dir_post_A_toward
+  orders:
+  - AB
+  relations:
+  - gt
+  answers:
+  - ab_B_true
+- task: approach_direction
+  views:
+  - video_pre12_high
+  templates:
+  - dir_pre_A_toward
+  orders:
+  - AB
+  relations:
+  - lt
+  answers:
+  - ab_A_true
+- task: approach_direction
+  views:
+  - video_pre12_high
+  templates:
+  - dir_pre_A_away
+  orders:
+  - AB
+  relations:
+  - lt
+  answers:
+  - ab_B_true
+- task: speed_slower
+  views:
+  - video_impact12_high
+  templates:
+  - speed_A_slower
+  orders:
+  - AB
+  relations:
+  - lt
+  answers:
+  - ab_A_true
+- task: speed_slower
+  views:
+  - video_impact12_high
+  templates:
+  - speed_A_quicker
+  orders:
+  - AB
+  relations:
+  - lt
+  answers:
+  - ab_B_true
+- task: next_distance
+  views:
+  - video_impact12_high
+  templates:
+  - next_A_increase
+  orders:
+  - AB
+  relations:
+  - gt
+  answers:
+  - ab_A_true
+- task: next_distance
+  views:
+  - video_impact12_high
+  templates:
+  - next_A_decrease
+  orders:
+  - AB
+  relations:
+  - gt
+  answers:
+  - ab_B_true
+statistics:
+  unit: pair_id
+  draws: 50000
+  seed: 20261215
+  contrasts: []
+reuse:
+  sources: []
+  on_miss: infer

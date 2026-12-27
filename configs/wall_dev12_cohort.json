@@ -1,0 +1,714 @@
+{
+  "version": 1,
+  "name": "wall_dev12_frozen",
+  "pairs": [
+    {
+      "pair_id": "bouncy_wall_pp/bouncy_wall-zld=0-target=bowl/0000",
+      "impact": 14,
+      "reset": 261,
+      "fps": 30.0,
+      "clips": [
+        {
+          "copy": 0,
+          "video": "bouncy_wall_pp-copy0/bouncy_wall-zld=0-target=bowl/0000_img.mp4",
+          "cutoff": 300,
+          "ratio": 0.32491588592529297
+        },
+        {
+          "copy": 1,
+          "video": "bouncy_wall_pp-copy1/bouncy_wall-zld=0-target=bowl/0000_img.mp4",
+          "cutoff": 300,
+          "ratio": 0.1854361125401088
+        }
+      ],
+      "recipient": 0,
+      "tail_indices": [
+        21,
+        48,
+        74,
+        101,
+        127,
+        154,
+        180,
+        207,
+        233,
+        260,
+        261,
+        265,
+        270,
+        274,
+        278,
+        283,
+        287,
+        291,
+        296,
+        300
+      ],
+      "late_indices": [
+        261,
+        265,
+        270,
+        274,
+        278,
+        283,
+        287,
+        291,
+        296,
+        300
+      ],
+      "late_source": "../outputs/wall_dependence_pilot/pilot_20261211T063434Z/clips/00_0_original.npy",
+      "archive_rgb_sha": "c8be24c1c91336a279d2abb72d8dfbefd6b8fe48a81619f66f3c9c32537e2b97",
+      "late_rgb_sha": "52d5647c64419b055c5e8b0db2728780a73494ee8155f77a0b070190d6cab459",
+      "shared_rgb_sha": "7f7770bddcd870ead2f8fda8b4628b5f2ca0ca16779a74e29904f385d053e421"
+    },
+    {
+      "pair_id": "bouncy_wall_pp/bouncy_wall-zld=0-target=bowl/0001",
+      "impact": 15,
+      "reset": 261,
+      "fps": 30.0,
+      "clips": [
+        {
+          "copy": 0,
+          "video": "bouncy_wall_pp-copy0/bouncy_wall-zld=0-target=bowl/0001_img.mp4",
+          "cutoff": 300,
+          "ratio": 0.26336097717285156
+        },
+        {
+          "copy": 1,
+          "video": "bouncy_wall_pp-copy1/bouncy_wall-zld=0-target=bowl/0001_img.mp4",
+          "cutoff": 300,
+          "ratio": 0.449375970023019
+        }
+      ],
+      "recipient": 1,
+      "tail_indices": [
+        22,
+        48,
+        75,
+        101,
+        128,
+        154,
+        181,
+        207,
+        234,
+        260,
+        261,
+        265,
+        270,
+        274,
+        278,
+        283,
+        287,
+        291,
+        296,
+        300
+      ],
+      "late_indices": [
+        261,
+        265,
+        270,
+        274,
+        278,
+        283,
+        287,
+        291,
+        296,
+        300
+      ],
+      "late_source": "../outputs/wall_dependence_pilot/pilot_20261211T063434Z/clips/01_1_original.npy",
+      "archive_rgb_sha": "afc453de5edfa4a403ed0c37521fac4e7ff1f636ba1c333f436ec1f879d87c00",
+      "late_rgb_sha": "bffaccc45e3968481d3768214fb7b0f7217739a3cf7f2875843fe5b99f701303",
+      "shared_rgb_sha": "8420255864d7cb05478a4368c28399451a6776f35fc347b40153e2e087fc42e9"
+    },
+    {
+      "pair_id": "bouncy_wall_pp/bouncy_wall-zld=0-target=bowl/0002",
+      "impact": 15,
+      "reset": 261,
+      "fps": 30.0,
+      "clips": [
+        {
+          "copy": 0,
+          "video": "bouncy_wall_pp-copy0/bouncy_wall-zld=0-target=bowl/0002_img.mp4",
+          "cutoff": 300,
+          "ratio": 0.4454475130353655
+        },
+        {
+          "copy": 1,
+          "video": "bouncy_wall_pp-copy1/bouncy_wall-zld=0-target=bowl/0002_img.mp4",
+          "cutoff": 300,
+          "ratio": 0.10711465563092913
+        }
+      ],
+      "recipient": 0,
+      "tail_indices": [
+        22,
+        48,
+        75,
+        101,
+        128,
+        154,
+        181,
+        207,
+        234,
+        260,
+        261,
+        265,
+        270,
+        274,
+        278,
+        283,
+        287,
+        291,
+        296,
+        300
+      ],
+      "late_indices": [
+        261,
+        265,
+        270,
+        274,
+        278,
+        283,
+        287,
+        291,
+        296,
+        300
+      ],
+      "late_source": "../outputs/wall_dependence_pilot/pilot_20261211T063434Z/clips/10_0_original.npy",
+      "archive_rgb_sha": "f35a6f6921dd202acb0f05cc54c5eb4d6c1b762bbec0b10ad306de6eb962237a",
+      "late_rgb_sha": "601b30c56befc776012098b009c4ebc0730eb9a67309e656a225f1613ef795d7",
+      "shared_rgb_sha": "dd18645cfd6fd9c09594a83b263eb2522862bba237cebfbab4c7a99f50d9cc1f"
+    },
+    {
+      "pair_id": "bouncy_wall_pp/bouncy_wall-zld=0-target=bowl/0003",
+      "impact": 16,
+      "reset": 261,
+      "fps": 30.0,
+      "clips": [
+        {
+          "copy": 0,
+          "video": "bouncy_wall_pp-copy0/bouncy_wall-zld=0-target=bowl/0003_img.mp4",
+          "cutoff": 300,
+          "ratio": 0.3551654815673828
+        },
+        {
+          "copy": 1,
+          "video": "bouncy_wall_pp-copy1/bouncy_wall-zld=0-target=bowl/0003_img.mp4",
+          "cutoff": 300,
+          "ratio": 0.184612546648298
+        }
+      ],
+      "recipient": 1,
+      "tail_indices": [
+        23,
+        49,
+        76,
+        102,
+        128,
+        155,
+        181,
+        207,
+        234,
+        260,
+        261,
+        265,
+        270,
+        274,
+        278,
+        283,
+        287,
+        291,
+        296,
+        300
+      ],
+      "late_indices": [
+        261,
+        265,
+        270,
+        274,
+        278,
+        283,
+        287,
+        291,
+        296,
+        300
+      ],
+      "late_source": "../outputs/wall_dependence_pilot/pilot_20261211T063434Z/clips/11_1_original.npy",
+      "archive_rgb_sha": "5b819e02f4a826fb3499ab0ee3f80e7a264c5a6c6b65553ba8e8d8e19e22e815",
+      "late_rgb_sha": "072f33e31f2cb62bc0972a601d3870dec27e9963feb96994529d035f73285a8f",
+      "shared_rgb_sha": "5dc2b655f3d1cc1c9bb5b2c381a089b501d231ce73a90bd503a467e8881342ee"
+    },
+    {
+      "pair_id": "bouncy_wall_pp/bouncy_wall-zld=0-target=cube/0000",
+      "impact": 15,
+      "reset": 261,
+      "fps": 30.0,
+      "clips": [
+        {
+          "copy": 0,
+          "video": "bouncy_wall_pp-copy0/bouncy_wall-zld=0-target=cube/0000_img.mp4",
+          "cutoff": 300,
+          "ratio": 0.3529315676007952
+        },
+        {
+          "copy": 1,
+          "video": "bouncy_wall_pp-copy1/bouncy_wall-zld=0-target=cube/0000_img.mp4",
+          "cutoff": 300,
+          "ratio": 0.11968020030430385
+        }
+      ],
+      "recipient": 0,
+      "tail_indices": [
+        22,
+        48,
+        75,
+        101,
+        128,
+        154,
+        181,
+        207,
+        234,
+        260,
+        261,
+        265,
+        270,
+        274,
+        278,
+        283,
+        287,
+        291,
+        296,
+        300
+      ],
+      "late_indices": [
+        261,
+        265,
+        270,
+        274,
+        278,
+        283,
+        287,
+        291,
+        296,
+        300
+      ],
+      "late_source": "../outputs/wall_dependence_pilot/pilot_20261211T063434Z/clips/02_0_original.npy",
+      "archive_rgb_sha": "dcc8348a09f6fb65bda8a3530e46188fb77c415ead0c5d266d23076b902b971a",
+      "late_rgb_sha": "6eb7b73f9f73bf1cb348b76e8a0125f7bed2cdf571813d02bc703ebae1fd550d",
+      "shared_rgb_sha": "27a34a134490a860a03a08d54da8f39ea6f8367c34a32164db938a253a5eee33"
+    },
+    {
+      "pair_id": "bouncy_wall_pp/bouncy_wall-zld=0-target=cylinder/0000",
+      "impact": 15,
+      "reset": 261,
+      "fps": 30.0,
+      "clips": [
+        {
+          "copy": 0,
+          "video": "bouncy_wall_pp-copy0/bouncy_wall-zld=0-target=cylinder/0000_img.mp4",
+          "cutoff": 300,
+          "ratio": 0.27038356236049105
+        },
+        {
+          "copy": 1,
+          "video": "bouncy_wall_pp-copy1/bouncy_wall-zld=0-target=cylinder/0000_img.mp4",
+          "cutoff": 300,
+          "ratio": 0.4716584341866629
+        }
+      ],
+      "recipient": 1,
+      "tail_indices": [
+        22,
+        48,
+        75,
+        101,
+        128,
+        154,
+        181,
+        207,
+        234,
+        260,
+        261,
+        265,
+        270,
+        274,
+        278,
+        283,
+        287,
+        291,
+        296,
+        300
+      ],
+      "late_indices": [
+        261,
+        265,
+        270,
+        274,
+        278,
+        283,
+        287,
+        291,
+        296,
+        300
+      ],
+      "late_source": "../outputs/wall_dependence_pilot/pilot_20261211T063434Z/clips/04_1_original.npy",
+      "archive_rgb_sha": "373190246940e7a56255754638022e8a4411efee88b3a7c00f79f616e2e09d1c",
+      "late_rgb_sha": "a7f3394abf668a815c4ccc27a1f852d0c2e15cbbddd55091e6355211fe19b3f9",
+      "shared_rgb_sha": "e61e386bb486a6d79cd8eb737f2ab474344e5398ab2858bac22910606d24b0af"
+    },
+    {
+      "pair_id": "bouncy_wall_pp/bouncy_wall-zld=0-target=cylinder/0001",
+      "impact": 15,
+      "reset": 261,
+      "fps": 30.0,
+      "clips": [
+        {
+          "copy": 0,
+          "video": "bouncy_wall_pp-copy0/bouncy_wall-zld=0-target=cylinder/0001_img.mp4",
+          "cutoff": 300,
+          "ratio": 0.448047365461077
+        },
+        {
+          "copy": 1,
+          "video": "bouncy_wall_pp-copy1/bouncy_wall-zld=0-target=cylinder/0001_img.mp4",
+          "cutoff": 300,
+          "ratio": 0.24940872192382812
+        }
+      ],
+      "recipient": 0,
+      "tail_indices": [
+        22,
+        48,
+        75,
+        101,
+        128,
+        154,
+        181,
+        207,
+        234,
+        260,
+        261,
+        265,
+        270,
+        274,
+        278,
+        283,
+        287,
+        291,
+        296,
+        300
+      ],
+      "late_indices": [
+        261,
+        265,
+        270,
+        274,
+        278,
+        283,
+        287,
+        291,
+        296,
+        300
+      ],
+      "late_source": "../outputs/wall_dependence_pilot/pilot_20261211T063434Z/clips/03_0_original.npy",
+      "archive_rgb_sha": "01d7f076e1f5f251cf0fe5e8f498fd8ce1bc081471cf7136f3aee63d9431a0cc",
+      "late_rgb_sha": "1a55385abfbe04f14981fa5564c7463b64660d550556899e9d0696ec62658546",
+      "shared_rgb_sha": "ee6d689e99dfd9af4ba3b3a47bb05ea1887bfffb1e0e4a215d78cbee54a1e742"
+    },
+    {
+      "pair_id": "bouncy_wall_pp/bouncy_wall-zld=0-target=pentagon/0000",
+      "impact": 16,
+      "reset": 261,
+      "fps": 30.0,
+      "clips": [
+        {
+          "copy": 0,
+          "video": "bouncy_wall_pp-copy0/bouncy_wall-zld=0-target=pentagon/0000_img.mp4",
+          "cutoff": 300,
+          "ratio": 0.3826228550502232
+        },
+        {
+          "copy": 1,
+          "video": "bouncy_wall_pp-copy1/bouncy_wall-zld=0-target=pentagon/0000_img.mp4",
+          "cutoff": 300,
+          "ratio": 0.26191275460379465
+        }
+      ],
+      "recipient": 1,
+      "tail_indices": [
+        23,
+        49,
+        76,
+        102,
+        128,
+        155,
+        181,
+        207,
+        234,
+        260,
+        261,
+        265,
+        270,
+        274,
+        278,
+        283,
+        287,
+        291,
+        296,
+        300
+      ],
+      "late_indices": [
+        261,
+        265,
+        270,
+        274,
+        278,
+        283,
+        287,
+        291,
+        296,
+        300
+      ],
+      "late_source": "../outputs/wall_dependence_pilot/pilot_20261211T063434Z/clips/06_1_original.npy",
+      "archive_rgb_sha": "33b8209f4fa2a7a4f304a14835725e3ba1fe9e1bc03213b5873fa6421778fc7d",
+      "late_rgb_sha": "85cd69be126fb79ed1544b93ab5cfff6415ca28bceb3864b90e0dea2a1e7f2a6",
+      "shared_rgb_sha": "6fb1b09d0265c6e6a7fdb646390fdcdfba0f8dbe9b694ffb2d3aba19361235de"
+    },
+    {
+      "pair_id": "bouncy_wall_pp/bouncy_wall-zld=0-target=pipe/0000",
+      "impact": 14,
+      "reset": 261,
+      "fps": 30.0,
+      "clips": [
+        {
+          "copy": 0,
+          "video": "bouncy_wall_pp-copy0/bouncy_wall-zld=0-target=pipe/0000_img.mp4",
+          "cutoff": 300,
+          "ratio": 0.1491407666887556
+        },
+        {
+          "copy": 1,
+          "video": "bouncy_wall_pp-copy1/bouncy_wall-zld=0-target=pipe/0000_img.mp4",
+          "cutoff": 300,
+          "ratio": 0.5005089896065849
+        }
+      ],
+      "recipient": 0,
+      "tail_indices": [
+        21,
+        48,
+        74,
+        101,
+        127,
+        154,
+        180,
+        207,
+        233,
+        260,
+        261,
+        265,
+        270,
+        274,
+        278,
+        283,
+        287,
+        291,
+        296,
+        300
+      ],
+      "late_indices": [
+        261,
+        265,
+        270,
+        274,
+        278,
+        283,
+        287,
+        291,
+        296,
+        300
+      ],
+      "late_source": "../outputs/wall_dependence_pilot/pilot_20261211T063434Z/clips/09_0_original.npy",
+      "archive_rgb_sha": "d79277685c415b2b3c141030b1e33975af3cefc5251b30cb90b7192143a32f63",
+      "late_rgb_sha": "1a6bb78e5009931ae7f677fb2d1f128509e9210cbb2ae03ddb7d45418087bb2b",
+      "shared_rgb_sha": "e91c6f25c20700599a7908f11223bc201d88fcc51efffc5564d5de18eb6a4da5"
+    },
+    {
+      "pair_id": "bouncy_wall_pp/bouncy_wall-zld=0-target=pipe/0003",
+      "impact": 14,
+      "reset": 261,
+      "fps": 30.0,
+      "clips": [
+        {
+          "copy": 0,
+          "video": "bouncy_wall_pp-copy0/bouncy_wall-zld=0-target=pipe/0003_img.mp4",
+          "cutoff": 300,
+          "ratio": 0.5422660282679966
+        },
+        {
+          "copy": 1,
+          "video": "bouncy_wall_pp-copy1/bouncy_wall-zld=0-target=pipe/0003_img.mp4",
+          "cutoff": 300,
+          "ratio": 0.24937616075788224
+        }
+      ],
+      "recipient": 1,
+      "tail_indices": [
+        21,
+        48,
+        74,
+        101,
+        127,
+        154,
+        180,
+        207,
+        233,
+        260,
+        261,
+        265,
+        270,
+        274,
+        278,
+        283,
+        287,
+        291,
+        296,
+        300
+      ],
+      "late_indices": [
+        261,
+        265,
+        270,
+        274,
+        278,
+        283,
+        287,
+        291,
+        296,
+        300
+      ],
+      "late_source": "../outputs/wall_dependence_pilot/pilot_20261211T063434Z/clips/08_1_original.npy",
+      "archive_rgb_sha": "5a1ab3abd333bfb19d26b93761743ef243f026c61417b072c8c6edeab5186e90",
+      "late_rgb_sha": "fc73e9e7e13d669e26ed0cd654e751207d3d38c48b86fb98dbdb596cc67052f6",
+      "shared_rgb_sha": "e0a5da082e9b17880810608092dce59c7851fe9ecb2b495fafb16f52c5137b22"
+    },
+    {
+      "pair_id": "bouncy_wall_pp/bouncy_wall-zld=2-target=dumbbell/0002",
+      "impact": 14,
+      "reset": 261,
+      "fps": 30.0,
+      "clips": [
+        {
+          "copy": 0,
+          "video": "bouncy_wall_pp-copy0/bouncy_wall-zld=2-target=dumbbell/0002_img.mp4",
+          "cutoff": 300,
+          "ratio": 0.25098460061209543
+        },
+        {
+          "copy": 1,
+          "video": "bouncy_wall_pp-copy1/bouncy_wall-zld=2-target=dumbbell/0002_img.mp4",
+          "cutoff": 300,
+          "ratio": 0.5363423483712333
+        }
+      ],
+      "recipient": 0,
+      "tail_indices": [
+        21,
+        48,
+        74,
+        101,
+        127,
+        154,
+        180,
+        207,
+        233,
+        260,
+        261,
+        265,
+        270,
+        274,
+        278,
+        283,
+        287,
+        291,
+        296,
+        300
+      ],
+      "late_indices": [
+        261,
+        265,
+        270,
+        274,
+        278,
+        283,
+        287,
+        291,
+        296,
+        300
+      ],
+      "late_source": "../outputs/wall_dependence_pilot/pilot_20261211T063434Z/clips/05_0_original.npy",
+      "archive_rgb_sha": "6bddd60cd783b4493b38b2ce74ce8a92a2c8fbd546e61c5859bed2e079b53d94",
+      "late_rgb_sha": "29ace3f2d7ea1336fbc44ca9fd4a1a2b5100d713239fc54ebdcdd238d3ae38ed",
+      "shared_rgb_sha": "09cdefdd0552f13395c62326f1c8b7e85e4607d310f106cab7c1e9bbf373cc95"
+    },
+    {
+      "pair_id": "bouncy_wall_pp/bouncy_wall-zld=2-target=pentagon/0000",
+      "impact": 14,
+      "reset": 261,
+      "fps": 30.0,
+      "clips": [
+        {
+          "copy": 0,
+          "video": "bouncy_wall_pp-copy0/bouncy_wall-zld=2-target=pentagon/0000_img.mp4",
+          "cutoff": 300,
+          "ratio": 0.41912364959716797
+        },
+        {
+          "copy": 1,
+          "video": "bouncy_wall_pp-copy1/bouncy_wall-zld=2-target=pentagon/0000_img.mp4",
+          "cutoff": 300,
+          "ratio": 0.37931101662772043
+        }
+      ],
+      "recipient": 1,
+      "tail_indices": [
+        21,
+        48,
+        74,
+        101,
+        127,
+        154,
+        180,
+        207,
+        233,
+        260,
+        261,
+        265,
+        270,
+        274,
+        278,
+        283,
+        287,
+        291,
+        296,
+        300
+      ],
+      "late_indices": [
+        261,
+        265,
+        270,
+        274,
+        278,
+        283,
+        287,
+        291,
+        296,
+        300
+      ],
+      "late_source": "../outputs/wall_dependence_pilot/pilot_20261211T063434Z/clips/07_1_original.npy",
+      "archive_rgb_sha": "d8ddc650585f1baabedf0dc96fecd422b5aaeb198d7d1a7d7e1e1cf28ea85865",
+      "late_rgb_sha": "02a91db9c6f64ecf0c9dfd741c475f358496829457ac2377ffbcc9a3d2776d17",
+      "shared_rgb_sha": "c9a15ffa81e3610d1c6fe5fa8a7a3aaf09001c095e819531d7d6d1bc67873c89"
+    }
+  ]
+}

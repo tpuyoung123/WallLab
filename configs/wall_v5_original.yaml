@@ -1,0 +1,116 @@
+version: 3
+run_id: wall_v5_original
+dataset:
+  root: ../data/physion_plusplus/testdata_v1
+  cohort: configs/cohorts/wall45_original.json
+  sha256: 28a0d34323aa0c8983d4d5102f15fa4ce7feb01f33f3e38497d5689fc49a333f
+  pair_key: pair_id
+  expected_pairs: 45
+  on_invalid: fail
+models:
+  v5e2:
+    path: ../models/Qwen3-VL-4B-Instruct
+    dtype: bfloat16
+    attention: sdpa
+    min_free_gib: 24
+    adapter: ../outputs/training_v5/runs/wall_stage2_mid_v5_instruct_lora/checkpoints/epoch_2
+sampling:
+  original:
+    schedule: original
+    fps: 30
+    time: native
+views:
+  B0:
+    window: original
+    layout: video
+    source: each
+    crop: null
+    size:
+    - 256
+    - 256
+    labels:
+    - ''
+    separator: ''
+  B3:
+    window: original
+    layout: video
+    source: each
+    crop: null
+    size: &id001
+    - 256
+    - 256
+    labels: &id002
+    - ''
+    separator: ''
+    hide_slots:
+    - 0
+    - 22
+  M_mid:
+    window: original
+    layout: video
+    source: each
+    crop: null
+    size: *id001
+    labels: *id002
+    separator: ''
+    hide_slots:
+    - 12
+    - 22
+tasks:
+  contact:
+    measure: contact
+    at: last_visible
+    compare: threshold
+    threshold: 0.5
+    mode: observed
+prompts:
+  labels:
+  - 'Original trial (first clip): '
+  - ' Comparison trial (second clip): '
+  relations:
+    gt: farther from
+  templates:
+    original: After the video ends, will the red-highlighted object contact the yellow-highlighted
+      object? The final frame identifies both objects. Answer YES or NO.
+answers:
+  binary:
+    scoring: next_token
+    tokens:
+    - 'YES'
+    - 'NO'
+    maps_to:
+    - true
+    - false
+    tie_epsilon: 0.0
+defaults:
+  models:
+  - v5e2
+  orders:
+  - AB
+  relations:
+  - gt
+  answers:
+  - binary
+  interpolation: bicubic
+groups:
+- task: contact
+  templates:
+  - original
+  views:
+  - B0
+  - M_mid
+  - B3
+statistics:
+  unit: pair_id
+  draws: 10000
+  seed: 20261207
+  contrasts:
+  - within: contact
+    axis: view
+    reference: B0
+    levels:
+    - M_mid
+    - B3
+reuse:
+  sources: []
+  on_miss: infer

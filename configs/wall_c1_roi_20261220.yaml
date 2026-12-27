@@ -1,0 +1,181 @@
+version: 3
+run_id: wall_c1_roi_20261220
+dataset:
+  root: ../data/physion_plusplus/testdata_v1
+  cohort: configs/cohorts/wall18.json
+  sha256: d888bd4554f5c8b797ab9fb6f1bc4515328985189e9cc0757803cc34e32963b5
+  pair_key: pair_id
+  expected_pairs: 18
+  on_invalid: fail
+models:
+  q4:
+    path: ../models/Qwen3-VL-4B-Instruct
+    dtype: bfloat16
+    attention: sdpa
+    min_free_gib: 24
+sampling:
+  t21:
+    anchor: first_wall_collision
+    offsets:
+    - 21
+    - 21
+    stride: 1
+    fps: 30
+    time: local
+  t66:
+    anchor: first_wall_collision
+    offsets:
+    - 66
+    - 66
+    stride: 1
+    fps: 30
+    time: local
+views:
+  full_t21:
+    window: t21
+    layout: dual_image
+    crop: null
+    size:
+    - 256
+    - 256
+  full_t66:
+    window: t66
+    layout: dual_image
+    crop: null
+    size:
+    - 256
+    - 256
+  roi256_t21:
+    window: t21
+    layout: dual_image
+    crop: null
+    crop_schedule: configs/crops/wall18_c1_t21_roi.json
+    size:
+    - 256
+    - 256
+  roi256_t66:
+    window: t66
+    layout: dual_image
+    crop: null
+    crop_schedule: configs/crops/wall18_c1_t66_roi.json
+    size:
+    - 256
+    - 256
+  roi512_t21:
+    window: t21
+    layout: dual_image
+    crop: null
+    crop_schedule: configs/crops/wall18_c1_t21_roi.json
+    size:
+    - 512
+    - 512
+  roi512_t66:
+    window: t66
+    layout: dual_image
+    crop: null
+    crop_schedule: configs/crops/wall18_c1_t66_roi.json
+    size:
+    - 512
+    - 512
+tasks:
+  current:
+    measure: wall_normal_distance
+    at: last_visible
+    compare: second_vs_first
+    mode: observed
+prompts:
+  labels:
+  - 'First image: '
+  - ' Second image: '
+  relations:
+    gt: farther from
+    lt: closer to
+  templates:
+    plain: Is the small object in the second image {relation} the wooden wall than the small object in the first image? Answer only YES or NO.
+    anchor_t21: These two images show the last visible frame of each trial, 0.7 seconds after the first wall impact. Is the small object in the second image {relation} the wooden wall than the small object in the first image? Answer only YES or NO.
+    anchor_t66: These two images show the last visible frame of each trial, 2.2 seconds after the first wall impact. Is the small object in the second image {relation} the wooden wall than the small object in the first image? Answer only YES or NO.
+    wrong_anchor_t66: These two images show the last visible frame of each trial, 3.0 seconds after the first wall impact. Is the small object in the second image {relation} the wooden wall than the small object in the first image? Answer only YES or NO.
+answers:
+  binary:
+    scoring: next_token
+    tokens:
+    - 'YES'
+    - 'NO'
+    maps_to:
+    - true
+    - false
+    tie_epsilon: 0
+defaults:
+  models:
+  - q4
+  orders:
+  - AB
+  - BA
+  relations:
+  - gt
+  - lt
+  answers:
+  - binary
+  interpolation: bicubic
+groups:
+- task: current
+  templates:
+  - plain
+  views:
+  - full_t21
+  - full_t66
+- task: current
+  templates:
+  - plain
+  views:
+  - roi256_t21
+  - roi256_t66
+  - roi512_t21
+  - roi512_t66
+- task: current
+  templates:
+  - anchor_t21
+  views:
+  - full_t21
+  - roi256_t21
+  - roi512_t21
+- task: current
+  templates:
+  - anchor_t66
+  views:
+  - full_t66
+  - roi256_t66
+  - roi512_t66
+- task: current
+  templates:
+  - wrong_anchor_t66
+  views:
+  - roi256_t66
+statistics:
+  unit: pair_id
+  draws: 50000
+  seed: 20261215
+  contrasts:
+  - within: current
+    axis: view
+    reference: full_t21
+    levels:
+    - roi256_t21
+    - roi512_t21
+  - within: current
+    axis: view
+    reference: full_t66
+    levels:
+    - roi256_t66
+    - roi512_t66
+  - within: current
+    axis: template
+    reference: plain
+    levels:
+    - anchor_t21
+    - anchor_t66
+    - wrong_anchor_t66
+reuse:
+  sources:
+  - ../test_results/wall_eval_yaml/wall_last_stills_20261215_02
+  on_miss: infer

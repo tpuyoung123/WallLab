@@ -1,0 +1,113 @@
+version: 3
+run_id: wall_c1_roi_q8_20261220
+dataset:
+  root: ../data/physion_plusplus/testdata_v1
+  cohort: configs/cohorts/wall18.json
+  sha256: d888bd4554f5c8b797ab9fb6f1bc4515328985189e9cc0757803cc34e32963b5
+  pair_key: pair_id
+  expected_pairs: 18
+  on_invalid: fail
+models:
+  q8:
+    path: ../models/Qwen3-VL-8B-Instruct
+    dtype: bfloat16
+    attention: sdpa
+    min_free_gib: 24
+sampling:
+  t66:
+    anchor: first_wall_collision
+    offsets:
+    - 66
+    - 66
+    stride: 1
+    fps: 30
+    time: local
+views:
+  full_t66:
+    window: t66
+    layout: dual_image
+    crop: null
+    size:
+    - 256
+    - 256
+  roi256_t66:
+    window: t66
+    layout: dual_image
+    crop: null
+    crop_schedule: configs/crops/wall18_c1_t66_roi.json
+    size:
+    - 256
+    - 256
+  roi512_t66:
+    window: t66
+    layout: dual_image
+    crop: null
+    crop_schedule: configs/crops/wall18_c1_t66_roi.json
+    size:
+    - 512
+    - 512
+tasks:
+  current:
+    measure: wall_normal_distance
+    at: last_visible
+    compare: second_vs_first
+    mode: observed
+prompts:
+  labels:
+  - 'First image: '
+  - ' Second image: '
+  relations:
+    gt: farther from
+    lt: closer to
+  templates:
+    plain: Is the small object in the second image {relation} the wooden wall than the small object in the first image? Answer only YES or NO.
+    anchor_t66: These two images show the last visible frame of each trial, 2.2 seconds after the first wall impact. Is the small object in the second image {relation} the wooden wall than the small object in the first image? Answer only YES or NO.
+answers:
+  binary:
+    scoring: next_token
+    tokens:
+    - 'YES'
+    - 'NO'
+    maps_to:
+    - true
+    - false
+    tie_epsilon: 0
+defaults:
+  models:
+  - q8
+  orders:
+  - AB
+  - BA
+  relations:
+  - gt
+  - lt
+  answers:
+  - binary
+  interpolation: bicubic
+groups:
+- task: current
+  templates:
+  - plain
+  views:
+  - full_t66
+  - roi256_t66
+  - roi512_t66
+- task: current
+  templates:
+  - anchor_t66
+  views:
+  - roi512_t66
+statistics:
+  unit: pair_id
+  draws: 50000
+  seed: 20261215
+  contrasts:
+  - within: current
+    axis: view
+    reference: full_t66
+    levels:
+    - roi256_t66
+    - roi512_t66
+reuse:
+  sources: []
+  on_miss: infer
