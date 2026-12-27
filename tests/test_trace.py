@@ -125,3 +125,19 @@ def test_signed_paired_summary():
     assert result["signed_input"] == 2 and result["minus_shuffled"] == 1
     with pytest.raises(ValueError, match="reverse"):
         summarize(effects[:1])
+
+
+def test_capture_downstream_of_patch():
+    model = Toy().eval()
+    args = (model, {"input_ids": torch.tensor([[1, 2, 3]])}, [0, 1], dict(early=[0], late=[1], last=[2]))
+    base, states, bank = prefill(*args, layers=[0, 1], save_region=("early", "late"))
+    assert set(bank[0]) == {"early", "late"}
+    changed, post, empty = prefill(
+        *args, layers=[1], patch=(0, "late", bank[0]["late"] + 3), save_region=None
+    )
+    assert empty == {} and changed[0] == base[0] + 3
+    assert post[1][-1] == states[1][-1] + 3
+    assert post[1][0] == states[1][0]
+    with pytest.raises(ValueError, match="downstream"):
+        prefill(*args, layers=[0], patch=(0, "early", bank[0]["early"]))
+    assert prefill(*args)[0] == base

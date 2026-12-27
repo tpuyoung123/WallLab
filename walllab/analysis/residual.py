@@ -30,8 +30,8 @@ def prefill(model, feed, answers, regions, layers=(), patch=None, save_region="e
     length = feed["input_ids"].shape[1]
     modules = find_attention_layers(model)
     need(len(answers) == 2 and answers[0] != answers[1], "expected YES and NO ids")
-    need(not (patch is not None and layers), "separate capture from replacement")
-    selected = [patch[0]] if patch is not None else list(layers)
+    need(patch is None or all(i > patch[0] for i in layers), "capture only downstream of patch")
+    selected = ([patch[0]] if patch is not None else []) + list(layers)
     need(
         len(set(selected)) == len(selected) and all(0 <= i < len(modules) for i in selected),
         "invalid layer selection",
@@ -48,9 +48,11 @@ def prefill(model, feed, answers, regions, layers=(), patch=None, save_region="e
             calls.add(i)
             h = output[0] if isinstance(output, tuple) else output
             need(h.ndim == 3 and h.shape[:2] == (1, length), "unexpected decoder output")
-            if patch is None:
+            if patch is None or i != patch[0]:
                 features[i] = torch.stack([h[0, ix].float().mean(0) for ix in regions.values()]).cpu()
-                if save_region is not None:
+                if isinstance(save_region, tuple):
+                    bank[i] = {key: h[0, regions[key]].detach().cpu().clone() for key in save_region}
+                elif save_region is not None:
                     bank[i] = h[0, regions[save_region]].detach().cpu().clone()
                 return None
             _, region, donor = patch

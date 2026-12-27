@@ -221,7 +221,11 @@ def run(cfg, d, only_model):
         result = dest / (name + ".json")
         features = dest / (name + ".npy")
         if not result.exists():
-            samples, x, effects = trace.run_block(
+            if "composition" in cfg:
+                from walllab.analysis.composition import run_block
+            else:
+                run_block = trace.run_block
+            samples, x, effects = run_block(
                 engine, rows, cfg["hidden_states"]["layers"], cfg["activation_patching"]["layers"], cfg
             )
             np.save(features, x, allow_pickle=False)

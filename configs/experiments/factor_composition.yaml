@@ -1,0 +1,33 @@
+schema: walllab/v1
+kind: analysis
+config:
+  $ref: ../analysis/comparison.yaml
+  override:
+    run_id: factor_composition
+    attention_knockout:
+      layers: []
+    linear_probe:
+      targets: [strength, pad_far, contact]
+      cross_time: false
+    composition:
+      previous: ../outputs/mechanism_controlled/plan.json
+      previous_sha256: affd839621d24c697dcfaf71f9b5bca817fd2019957e3777bc8c64990499ab4a
+      exclusions:
+        ../outputs/pathway_confirmation/plan.json: b4aad1cd69fc193c0a844282b8795dc23f70b403d953e3c54e7a052534de1c9e
+        ../outputs/decision_calibration/plan.json: a05073ffc1791547f395c5ea87967fa4b11f4769dbb15e5efa5eb576f26a4c27
+      source: composition_scenes
+      simulator_seed: 20261230
+      simulator_sha256: f27b4cd53fa5a970b0dd0a20bd55155eeb0173d9452f09ccb6fcf595a7fa0c08
+      groups: 64
+      gravity: 9.81
+      tolerance_m: 0.04
+      factor_layer: 16
+      downstream_layer: 30
+      patch_regions: [early, late]
+      prompts:
+        early:
+          - "In the first trial, the red ball hits the wall. Does it rebound strongly, moving away from the wall fast rather than slowly? Answer YES or NO."
+          - "In the first trial, the red ball hits the wall. Does it rebound weakly, moving away from the wall slowly rather than fast? Answer YES or NO."
+        late:
+          - "In the second trial, is the yellow floor pad far from the brown wall rather than near it? Answer YES or NO."
+          - "In the second trial, is the yellow floor pad near the brown wall rather than far from it? Answer YES or NO."

@@ -86,6 +86,10 @@ def replay_analysis(d):
         replay(d)
         return
     cfg = read(d / "config.resolved.json")
+    if "composition" in cfg:
+        from walllab.analysis.composition_report import compare
+
+        return compare(d)
     if "calibration" in cfg:
         from walllab.analysis.decision_report import compare
 
@@ -110,7 +114,9 @@ def execute(args, evaluator, replay_eval):
     cmd = args.command
     if cmd == "compare":
         cfg = read(args.run / "config.resolved.json")
-        if "calibration" in cfg:
+        if "composition" in cfg:
+            from walllab.analysis.composition_report import compare
+        elif "calibration" in cfg:
             from walllab.analysis.decision_report import compare
         elif "followup" in cfg:
             from walllab.analysis.pathway_report import compare
