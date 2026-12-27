@@ -1,0 +1,10 @@
+schema: walllab/v1
+kind: utility
+config:
+  run_id: cohort_wall45
+  tool: cohort
+  action: wall45
+  options:
+    audit: ../outputs/wall_rerun_16/audit.json
+    clips: ../outputs/wall_rerun_16/clips
+    array_prefix: ../outputs/wall_rerun_16/clips/

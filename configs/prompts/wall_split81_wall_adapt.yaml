@@ -1,0 +1,62 @@
+E5R: 'The video shows 32 frames in chronological order.
+
+  The scene resets between two trials with the same moving object and the same upright wooden wall. The first 24
+  frames belong to the first trial. The last 8 frames show the second trial. Some frames may be replaced by gray
+  screens. The object approaches the wall with the same horizontal speed in both trials. The floor pad has moved.
+  In the final frame, the object highlighted in red is already moving toward the wall. The floor pad is highlighted
+  in yellow. After the video ends, will the object touch this pad in the second trial?
+
+  Use the first 16 frames to classify the rebound as NEAR (stays close to the wall) or FAR (moves far away from
+  the wall). Use OCCLUDED only if those 16 frames are all gray. Classify the yellow pad in the final frame as NEAR
+  or FAR relative to the wall.
+
+  If the rebound is visible, answer YES when the rebound and pad categories match and NO when they differ.
+
+  Give your best prediction even if the rebound is hidden. Return exactly three lines, choosing one option per line.
+
+  EARLY_REBOUND: NEAR or FAR or OCCLUDED
+
+  LATE_PAD: NEAR or FAR
+
+  ANSWER: YES or NO'
+Read: 'The video shows 32 frames in chronological order.
+
+  The scene resets between two trials with the same moving object and the same upright wooden wall. The first 24
+  frames belong to the first trial. The last 8 frames show the second trial. Some frames may be replaced by gray
+  screens. The object approaches the wall with the same horizontal speed in both trials. The floor pad has moved.
+  In the final frame, the object highlighted in red is already moving toward the wall. The floor pad is highlighted
+  in yellow.
+
+  Use the first 16 frames to classify the rebound as NEAR (stays close to the wall) or FAR (moves far away from
+  the wall). Use OCCLUDED only if those 16 frames are all gray. Classify the yellow pad in the final frame as NEAR
+  or FAR relative to the wall.
+
+  Return exactly two lines, choosing one option per line.
+
+  EARLY_REBOUND: NEAR or FAR or OCCLUDED
+
+  LATE_PAD: NEAR or FAR'
+Decide: 'The same object approaches the same upright wall at the same horizontal speed in two trials. The floor
+  pad has moved. The first field describes the first rebound relative to the wall (OCCLUDED means unobservable).
+  The second describes the new pad position relative to the wall.
+
+  EARLY_REBOUND: {early}
+
+  LATE_PAD: {pad}
+
+  Will the object touch the pad after rebounding in the second trial?
+
+  Give your best prediction even if some frames are hidden. Answer only YES or NO.'
+DecideR: 'The same object approaches the same upright wall at the same horizontal speed in two trials. The floor
+  pad has moved. The first field describes the first rebound relative to the wall (OCCLUDED means unobservable).
+  The second describes the new pad position relative to the wall.
+
+  EARLY_REBOUND: {early}
+
+  LATE_PAD: {pad}
+
+  Will the object touch the pad after rebounding in the second trial?
+
+  If the rebound is visible, answer YES when the rebound and pad categories match and NO when they differ.
+
+  Give your best prediction even if some frames are hidden. Answer only YES or NO.'

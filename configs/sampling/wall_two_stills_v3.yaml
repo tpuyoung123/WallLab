@@ -1,0 +1,8 @@
+impact:
+  anchor: first_wall_collision
+  offsets:
+  - -12
+  - -2
+  stride: 10
+  fps: 30
+  time: local

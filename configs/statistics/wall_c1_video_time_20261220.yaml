@@ -1,0 +1,9 @@
+unit: pair_id
+draws: 50000
+seed: 20261215
+contrasts:
+- within: current
+  axis: view
+  reference: vid_local
+  levels:
+  - vid_native

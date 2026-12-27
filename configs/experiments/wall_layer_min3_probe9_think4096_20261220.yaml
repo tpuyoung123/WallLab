@@ -1,0 +1,188 @@
+schema: walllab/v1
+kind: evaluation
+config:
+  version: 3
+  run_id: wall_layer_min3_probe9_think4096_20261220
+  dataset:
+    $ref: ../datasets/wall_layer_bipolar_probe9_think4096_20261221.yaml
+  models:
+    think4:
+      $ref: ../models/qwen3_vl_4b_thinking.yaml
+  sampling:
+    $ref: ../sampling/wall_layer_min3_probe9_think4096_20261220.yaml
+  views:
+    video_pre12_high:
+      window: pre12
+      layout: video
+      source: each
+      member: 1
+      crop: null
+      size:
+      - 256
+      - 256
+      labels:
+      - ''
+      separator: '
+
+        '
+    video_post12_high:
+      window: post12
+      layout: video
+      source: each
+      member: 1
+      crop: null
+      size:
+      - 256
+      - 256
+      labels:
+      - ''
+      separator: '
+
+        '
+    video_impact12_high:
+      window: impact12
+      layout: video
+      source: each
+      member: 1
+      crop: null
+      size:
+      - 256
+      - 256
+      labels:
+      - ''
+      separator: '
+
+        '
+  tasks:
+    post_direction:
+      measure: reversal
+      at: last_visible
+      compare: threshold
+      threshold: 0.5
+      mode: observed
+    approach_direction:
+      measure: reversal
+      at: last_visible
+      compare: threshold
+      threshold: 0.5
+      mode: observed
+    speed_slower:
+      measure: rebound_ratio
+      at: last_visible
+      compare: threshold
+      threshold: 1.0
+      mode: observed
+    next_distance:
+      measure: distance_delta
+      at: last_visible
+      compare: threshold
+      threshold: 0.0
+      mode: observed
+  prompts:
+    $ref: ../prompts/wall_layer_min3_probe9_think4096_20261220.yaml
+  answers:
+    $ref: ../answers/wall_layer_min3_probe9_think4096_20261220.yaml
+  defaults:
+    models:
+    - think4
+    orders:
+    - AB
+    relations:
+    - gt
+    answers:
+    - ab_A_true
+    interpolation: bicubic
+  groups:
+  - task: post_direction
+    views:
+    - video_post12_high
+    templates:
+    - dir_post_A_away
+    orders:
+    - AB
+    relations:
+    - gt
+    answers:
+    - ab_A_true
+  - task: post_direction
+    views:
+    - video_post12_high
+    templates:
+    - dir_post_A_toward
+    orders:
+    - AB
+    relations:
+    - gt
+    answers:
+    - ab_B_true
+  - task: approach_direction
+    views:
+    - video_pre12_high
+    templates:
+    - dir_pre_A_toward
+    orders:
+    - AB
+    relations:
+    - lt
+    answers:
+    - ab_A_true
+  - task: approach_direction
+    views:
+    - video_pre12_high
+    templates:
+    - dir_pre_A_away
+    orders:
+    - AB
+    relations:
+    - lt
+    answers:
+    - ab_B_true
+  - task: speed_slower
+    views:
+    - video_impact12_high
+    templates:
+    - speed_A_slower
+    orders:
+    - AB
+    relations:
+    - lt
+    answers:
+    - ab_A_true
+  - task: speed_slower
+    views:
+    - video_impact12_high
+    templates:
+    - speed_A_quicker
+    orders:
+    - AB
+    relations:
+    - lt
+    answers:
+    - ab_B_true
+  - task: next_distance
+    views:
+    - video_impact12_high
+    templates:
+    - next_A_increase
+    orders:
+    - AB
+    relations:
+    - gt
+    answers:
+    - ab_A_true
+  - task: next_distance
+    views:
+    - video_impact12_high
+    templates:
+    - next_A_decrease
+    orders:
+    - AB
+    relations:
+    - gt
+    answers:
+    - ab_B_true
+  statistics:
+    $ref: ../statistics/wall_c1_holdout26_choose_controls_20261222.yaml
+  reuse:
+    sources: []
+    on_miss: infer

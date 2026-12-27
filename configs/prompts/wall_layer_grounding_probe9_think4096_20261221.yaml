@@ -1,0 +1,8 @@
+labels:
+- ''
+relations:
+  gt: dummy
+templates:
+  ground_prompt: Locate the small moving object in both halves of this side-by-side image. Return only a JSON object
+    with keys "left" and "right"; each value is [x0, y0, x1, y1] in normalized coordinates from 0 to 1000 of the
+    whole image, with (0,0) at the top-left.

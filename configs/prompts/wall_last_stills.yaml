@@ -1,0 +1,11 @@
+labels:
+- 'First image: '
+- ' Second image: '
+relations:
+  gt: farther from
+  lt: closer to
+templates:
+  images: Is the small object in the second image {relation} the wooden wall than the small object in the first
+    image? Answer only YES or NO.
+  panel: Is the small object in the right panel {relation} the wooden wall than the small object in the left panel?
+    Answer only YES or NO.

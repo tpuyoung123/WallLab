@@ -1,0 +1,4 @@
+schema: walllab/v1
+kind: analysis
+config:
+  $ref: ../analysis/comparison.yaml

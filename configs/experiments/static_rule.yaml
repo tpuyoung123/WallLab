@@ -1,0 +1,9 @@
+schema: walllab/v1
+kind: utility
+config:
+  run_id: static_rule
+  tool: synthetic
+  action: rule-bipolar
+  options:
+    src: runs/static_pilot/manifest.json
+    style: observe

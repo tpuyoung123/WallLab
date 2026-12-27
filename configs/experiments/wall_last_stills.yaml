@@ -1,0 +1,103 @@
+schema: walllab/v1
+kind: evaluation
+config:
+  version: 3
+  run_id: wall_last_stills_20261215_02
+  dataset:
+    $ref: ../datasets/wall_c1_ab.yaml
+  models:
+    q4:
+      $ref: ../models/qwen3_vl_4b_instruct.yaml
+  sampling:
+    $ref: ../sampling/wall_last_stills.yaml
+  views:
+    images_t3:
+      window: t3
+      layout: dual_image
+      crop: null
+      size:
+      - 256
+      - 256
+    images_t21:
+      window: t21
+      layout: dual_image
+      crop: null
+      size:
+      - 256
+      - 256
+    images_t66:
+      window: t66
+      layout: dual_image
+      crop: null
+      size:
+      - 256
+      - 256
+    panel_t3:
+      window: t3
+      layout: side_by_side
+      crop: null
+      size:
+      - 256
+      - 256
+      labels:
+      - ''
+    panel_t21:
+      window: t21
+      layout: side_by_side
+      crop: null
+      size:
+      - 256
+      - 256
+      labels:
+      - ''
+    panel_t66:
+      window: t66
+      layout: side_by_side
+      crop: null
+      size:
+      - 256
+      - 256
+      labels:
+      - ''
+  tasks:
+    current:
+      measure: wall_normal_distance
+      at: last_visible
+      compare: second_vs_first
+      mode: observed
+  prompts:
+    $ref: ../prompts/wall_last_stills.yaml
+  answers:
+    $ref: ../answers/wall_c1_roi_20261220.yaml
+  defaults:
+    models:
+    - q4
+    orders:
+    - AB
+    - BA
+    relations:
+    - gt
+    - lt
+    answers:
+    - binary
+    interpolation: bicubic
+  groups:
+  - task: current
+    templates:
+    - images
+    views:
+    - images_t3
+    - images_t21
+    - images_t66
+  - task: current
+    templates:
+    - panel
+    views:
+    - panel_t3
+    - panel_t21
+    - panel_t66
+  statistics:
+    $ref: ../statistics/wall_last_stills.yaml
+  reuse:
+    sources: []
+    on_miss: infer

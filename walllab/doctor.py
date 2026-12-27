@@ -79,10 +79,23 @@ def check_run(path, expected):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--alignment', action='store_true', help='map the original smoke videos to temporal tokens')
+    parser.add_argument('--archives', action='store_true', help='replay stored behavior archives')
     parser.add_argument('--workspace', action='store_true', help='require V5 training and evaluation artifacts')
     parser.add_argument('--smoke', type=Path, help='completed wall_smoke_v5_e2 run directory')
-    args = parser.parse_args()
-    report = dict(configs=configs())
+    check(parser.parse_args())
+
+
+def check(args):
+    from .config_tree import verify_migration
+    report = dict(configs=configs(), layered=verify_migration())
+    if args.archives:
+        from .__main__ import replay
+        root = HOME.parent / 'test_results/wall_eval_yaml'
+        archives = sorted(f.parent for f in root.glob('*/config.resolved.json'))
+        need(archives, 'no behavior archives')
+        for path in archives:
+            need(digest(replay(path)) == digest(read(path/'metrics.json')), f'{path}: archive drift')
+        report['archives'] = len(archives)
     if args.alignment:
         from .flow import smoke_alignment
         report['alignment'] = smoke_alignment()

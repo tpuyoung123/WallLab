@@ -1,0 +1,29 @@
+labels:
+- 'Clip A: '
+- 'Clip B: '
+relations:
+  gt: contact
+templates:
+  P0: After the video ends, will the red-highlighted object contact the yellow-highlighted object? The final frame
+    identifies both objects. Answer YES or NO.
+  P1: The scene resets between two trials with the same moving object. Some frames may be hidden. Use the final
+    frame to identify the object highlighted in red and the floor pad highlighted in yellow. The pad has moved.
+    After the video ends, will the object touch the pad in its new position? Answer YES or NO.
+  P2: 'The scene resets between two trials with the same moving object. Some frames may be hidden. Use the final
+    frame to identify the object highlighted in red and the floor pad highlighted in yellow. The pad has moved.
+
+    Use the first trial to judge how far the object rebounds from the wooden wall. Consider the greatest distance
+    seen after impact in the first 16 frames. If those frames are completely gray, report OCCLUDED for the early
+    rebound. In the last frame, the object is already moving toward the wall. Compare the rebound with the pad''s
+    new position. The object may fall short or overshoot.
+
+    After the video ends, will the object touch the pad in its new position? Always choose YES or NO, even if the
+    early trial is hidden.
+
+    Respond using exactly three lines:
+
+    EARLY_REBOUND: NEAR, FAR, or OCCLUDED
+
+    LATE_PAD: NEAR or FAR
+
+    ANSWER: YES or NO'

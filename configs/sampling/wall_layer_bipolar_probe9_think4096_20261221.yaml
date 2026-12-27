@@ -1,0 +1,16 @@
+post12:
+  anchor: first_wall_collision
+  offsets:
+  - 0
+  - 11
+  stride: 1
+  fps: 30
+  time: local
+span24:
+  anchor: first_wall_collision
+  offsets:
+  - -12
+  - 11
+  stride: 1
+  fps: 30
+  time: local

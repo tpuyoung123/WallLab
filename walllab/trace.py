@@ -66,7 +66,39 @@ def margin(logits):
     return logits[0] - logits[1]
 
 
-def run_block(engine, rows, layers, patch_layers):
+def knockout(inputs, regions, proc, cfg):
+    import torch
+    from .mechanism import knockout_mask, token_map_from_processor_inputs
+    feed = inputs[1]
+    mapping = token_map_from_processor_inputs(feed, proc, question_positions=regions['question'])
+    allowed = knockout_mask(mapping, cfg['target'])
+    causal = torch.ones_like(allowed).tril()
+    need(allowed.diagonal().all().item() and (causal != allowed).any().item(), 'invalid target mask')
+    # An explicit mask can switch fused SDPA kernels. Keep the numerical
+    # backend identical in all three comparisons, including the no-hook run.
+    from torch.nn.attention import sdpa_kernel, SDPBackend
+    with sdpa_kernel(SDPBackend.MATH):
+        return controlled_knockout(inputs, cfg, causal, allowed)
+
+
+def controlled_knockout(inputs, cfg, causal, allowed):
+    from .mechanism import AttentionKnockout
+    model = inputs[0]
+    baseline = prefill(*inputs)[0]
+    result = []
+    for layer in cfg['layers']:
+        with AttentionKnockout(model, causal, [layer]):
+            identity = prefill(*inputs)[0]
+        with AttentionKnockout(model, allowed, [layer]):
+            changed = prefill(*inputs)[0]
+        need(identity == baseline, 'SDPA identity control failed')
+        result.append(dict(layer=layer, identity=identity, blocked=changed, baseline=baseline,
+                           backend='math',
+                           edges=int((causal != allowed).sum()), target=cfg['target']))
+    return result
+
+
+def run_block(engine, rows, layers, patch_layers, cfg=None):
     records, features, effects = [], [], []
     for view in VIEWS:
         cache = {}
@@ -81,9 +113,13 @@ def run_block(engine, rows, layers, patch_layers):
             inputs = (engine.model, feed, ids, regions)
             patching = row['split'] == 'test' and patch_layers
             logits, states, bank = prefill(*inputs, layers=layers, save_region='early' if patching else None)
-            features.append(np.stack([states[i].numpy() for i in layers]))
+            region_ids = [REGIONS.index(k) for k in cfg['hidden_states']['regions']] if cfg else list(range(len(REGIONS)))
+            features.append(np.stack([states[i].numpy()[region_ids] for i in layers]))
             records.append(dict(**{k: row[k] for k in ('split', 'family', 'strength', 'pad', 'gold', 'i', 'obs')},
                                 view=view, logits=logits, input_sha256=digest(sig)))
+            if cfg and row['split'] == 'test' and cfg['attention_knockout']['layers']:
+                records[-1]['knockout'] = knockout(inputs, regions, engine.proc, cfg['attention_knockout'])
+                need(prefill(*inputs)[0] == logits, 'knockout cleanup failed')
             if patching:
                 cache[row['strength'], row['pad']] = (inputs, logits, bank, row)
         for (s, pad), (args, base, bank, row) in cache.items():
@@ -96,7 +132,7 @@ def run_block(engine, rows, layers, patch_layers):
                 own = replace(bank)
                 same_early = replace(control)
                 changed = replace(donor)
-                seed = 721 + row['block']
+                seed = (cfg['statistics']['seed'] if cfg else 721) + row['block']
                 noise = replace({layer: shuffled_delta(bank[layer], donor[layer], seed)})
                 need(own == same_early == base, 'identity or fixed-early control failed')
                 if view == 'B3':
@@ -111,14 +147,14 @@ def run_block(engine, rows, layers, patch_layers):
     return records, np.stack(features), effects
 
 
-def run(args):
+def run(args, experiment=None):
     from .__main__ import code_sha
     plan = read(args.plan)
     groups = select(plan, args.smoke)
     layers, patches = args.layers, args.patch_layers
     need(len(set(layers)) == len(layers) and len(set(patches)) == len(patches)
          and set(patches) <= set(layers), 'patch layers must be a unique subset of layers')
-    cfg = MODELS[args.model]
+    cfg = (experiment['models'] if experiment else MODELS)[args.model]
     path = HOME / cfg['path']
     adapter = HOME / cfg['adapter'] if 'adapter' in cfg else None
     gpu = os.environ.get('CUDA_VISIBLE_DEVICES', '')
@@ -132,12 +168,18 @@ def run(args):
     meta = dict(model=args.model, weights=model_receipt(path, adapter), plan_sha256=digest(plan),
                 code_sha256=code_sha(), layers=layers, patch_layers=patches, regions=REGIONS,
                 smoke=args.smoke, groups=list(groups))
+    if experiment and (d.parent/'preflight.json').exists():
+        checked = read(d.parent/'preflight.json')
+        need(checked['plan_sha256'] == meta['plan_sha256'] and checked['weights'][args.model] == meta['weights'],
+             'analysis preflight drift')
+    if experiment:
+        meta.update(experiment=experiment, regions=experiment['hidden_states']['regions'])
     engine = Qwen(cfg, path, adapter)
     meta['environment'] = engine.environment
     write(d/'run.json', meta)
     rows, effects, features = [], [], []
     for key, block in groups.items():
-        r, f, e = run_block(engine, block, layers, patches)
+        r, f, e = run_block(engine, block, layers, patches, experiment)
         rows.extend(r)
         features.append(f)
         effects.extend(e)

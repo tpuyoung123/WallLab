@@ -1,0 +1,41 @@
+direct:
+  scoring: generate
+  tokens: &id001
+  - 'YES'
+  - 'NO'
+  maps_to: &id002
+  - true
+  - false
+  greedy: true
+  batch: 12
+  max_new_tokens: 64
+  parse: \A\s*(YES|NO)[.]?\s*\Z
+structured:
+  scoring: generate
+  tokens: *id001
+  maps_to: *id002
+  greedy: true
+  batch: 12
+  max_new_tokens: 64
+  parse: \A\s*EARLY_REBOUND[ \t]*[:：][ \t]*(?:NEAR|FAR|OCCLUDED)[ \t]*\r?\n[ \t]*LATE_PAD[ \t]*[:：][ \t]*(?:NEAR|FAR)[
+    \t]*\r?\n[ \t]*ANSWER[ \t]*[:：][ \t]*(YES|NO)[.]?\s*\Z
+read:
+  scoring: generate
+  tokens:
+  - NEAR
+  - FAR
+  maps_to:
+  - NEAR
+  - FAR
+  greedy: true
+  batch: 12
+  max_new_tokens: 64
+  parse: \A\s*EARLY_REBOUND[ \t]*[:：][ \t]*(?:NEAR|FAR|OCCLUDED)[ \t]*\r?\n[ \t]*LATE_PAD[ \t]*[:：][ \t]*(NEAR|FAR)[.]?\s*\Z
+text:
+  scoring: generate
+  tokens: *id001
+  maps_to: *id002
+  greedy: true
+  batch: 1
+  max_new_tokens: 64
+  parse: \A\s*(YES|NO)[.]?\s*\Z

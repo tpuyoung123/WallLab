@@ -1,0 +1,11 @@
+labels:
+- 'Original trial (first clip): '
+- ' Comparison trial (second clip): '
+relations:
+  gt: farther from
+  lt: closer to
+templates:
+  binary: Look at the same moving object in the two frames. Is it {relation} the wall in the second frame than in
+    the first frame? Answer only YES or NO.
+  direct: Look at the same moving object in the two frames. In which frame is it {relation} the wall? Answer only
+    1 for the first frame or 2 for the second frame.

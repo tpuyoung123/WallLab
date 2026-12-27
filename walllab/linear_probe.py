@@ -16,7 +16,7 @@ def targets(rows):
                         *(r['obs'][k] for k in CONTINUOUS)] for r in rows], dtype=float)
 
 
-def probe(rows, features, layers, regions, seed=721):
+def probe(rows, features, layers, regions, seed=721, alpha=1., threshold=.5, targets_to_report=None, cross_time=True):
     """M_mid-trained ridge classifiers/regressors. Fixed alpha; no test selection."""
     families = {}
     for r in rows:
@@ -44,25 +44,29 @@ def probe(rows, features, layers, regions, seed=721):
         for ir, region in enumerate(regions):
             x = features[train, il, ir].astype(float)
             scale = StandardScaler().fit(x)
-            fit = Ridge(alpha=1., solver='cholesky').fit(scale.transform(x), np.hstack([labels, shuffled]))
+            fit = Ridge(alpha=alpha, solver='cholesky').fit(scale.transform(x), np.hstack([labels, shuffled]))
             for jr, dest in enumerate(regions):
-                if ir != jr and region != 'early':
+                if ir != jr and (region != 'early' or not cross_time):
                     continue
                 for split in ('dev', 'test'):
                     for view in ('M_mid', 'B3'):
                         ix = mask(split, view)
                         pred = fit.predict(scale.transform(features[ix, il, jr].astype(float)))
                         for control, est in zip(('true', 'shuffled'), np.hsplit(pred, 2)):
-                            accuracy = (est[:, :3] >= .5) == y[ix, :3]
+                            accuracy = (est[:, :3] >= threshold) == y[ix, :3]
                             mae = np.abs(est[:, 3:] - y[ix, 3:])
                             outputs.append(dict(layer=layer, trained_on=region, read_at=dest, split=split,
                                                 view=view, labels=control, n=int(ix.sum()),
                                                 accuracy=dict(zip(BINARY, accuracy.mean(0).tolist())),
                                                 mae=dict(zip(CONTINUOUS, mae.mean(0).tolist()))))
+    if targets_to_report:
+        for record in outputs:
+            for metric in ('accuracy', 'mae'):
+                record[metric] = {k: v for k, v in record[metric].items() if k in targets_to_report}
     return outputs
 
 
-def summarize(effects, seed=721):
+def summarize(effects, seed=721, bootstrap=10000, confidence=.95):
     cells = defaultdict(lambda: defaultdict(list))
     for e in effects:
         def margin(pair):
@@ -73,21 +77,29 @@ def summarize(effects, seed=721):
         need(delta == e['signed_delta'] and np.isfinite(delta), 'effect drift')
         need(e['view'] != 'B3' or delta == 0, 'B3 drift')
         total = sign * (margin(e['donor_baseline']) - margin(e['baseline']))
-        control = sign * (margin(e['shuffled']) - margin(e['baseline']))
+        control = sign * (margin(e.get('shuffled', e['baseline'])) - margin(e['baseline']))
         need(e['view'] != 'B3' or control == 0, 'B3 control drift')
         cells[e['layer'], e['view'], e['pad']][e['family']].append((delta, total, delta - control))
     out = []
+    bounds = [.025, .975] if confidence == .95 else [(1-confidence)/2, (1+confidence)/2]
     for (layer, view, pad), groups in cells.items():
         need(all(len(x) == 2 for x in groups.values()), 'missing reverse direction')
         x = np.array(list(groups.values())).mean(1)
         rng = np.random.default_rng(seed)
-        draws = x[rng.integers(len(x), size=(10000, len(x)))].mean(1)
+        draws = x[rng.integers(len(x), size=(bootstrap, len(x)))].mean(1)
         out.append(dict(layer=layer, view=view, pad=pad, scenes=len(groups),
                         signed_patch=float(x[:, 0].mean()), signed_input=float(x[:, 1].mean()),
                         minus_shuffled=float(x[:, 2].mean()),
-                        ci95_minus_shuffled=np.quantile(draws[:, 2], [.025, .975]).tolist(),
-                        ci95_patch=np.quantile(draws[:, 0], [.025, .975]).tolist(),
-                        ci95_input=np.quantile(draws[:, 1], [.025, .975]).tolist()))
+                        ci95_minus_shuffled=np.quantile(draws[:, 2], bounds).tolist(),
+                        ci95_patch=np.quantile(draws[:, 0], bounds).tolist(),
+                        ci95_input=np.quantile(draws[:, 1], bounds).tolist()))
+    for cell in out:
+        if any('shuffled' not in e for e in effects):
+            del cell['minus_shuffled'], cell['ci95_minus_shuffled']
+        if confidence != .95:
+            for k in list(cell):
+                if k.startswith('ci95_'):
+                    cell['interval_' + k[5:]] = cell.pop(k)
     return out
 
 
@@ -101,8 +113,36 @@ def replay(d):
     n = sum(r['split'] == 'test' for r in rows)
     need(len(rows) == 8 * len(meta['groups']) and len(effects) == n * len(meta['patch_layers']),
          'incomplete experiment')
-    scores = probe(rows, x, meta['layers'], meta['regions'])
-    summary = summarize(effects)
-    write(d/'report.json', dict(smoke=meta['smoke'], source=hashes, seed=721, alpha=1.,
-                                probes=scores, patching=summary))
+    experiment = meta.get('experiment', {})
+    stats = experiment.get('statistics', {'seed':721, 'bootstrap':10000, 'confidence':.95})
+    p = experiment.get('linear_probe', {})
+    alpha = p.get('alpha', 1.)
+    scores = probe(rows, x, meta['layers'], meta['regions'], stats['seed'], alpha,
+                   p.get('threshold', .5), p.get('targets'), p.get('cross_time', True)) if p.get('enabled', True) else []
+    summary = summarize(effects, **stats)
+    report = dict(smoke=meta['smoke'], source=hashes, seed=stats['seed'], alpha=alpha,
+                  probes=scores, patching=summary)
+    if experiment:
+        report.update(statistics=stats, knockout=knockout_summary(rows, experiment))
+    write(d/'report.json', report)
     print('samples', len(rows), 'readouts', len(scores), 'bidirectional patch calls', len(effects))
+
+
+def knockout_summary(rows, experiment):
+    groups = defaultdict(list)
+    for row in rows:
+        if row['split'] != 'test':
+            continue
+        entries = row.get('knockout', [])
+        need([x['layer'] for x in entries] == experiment['attention_knockout']['layers'], 'missing knockout')
+        for x in entries:
+            def margin(v):
+                return v[0] - v[1]
+            drift = margin(x['identity']) - margin(x.get('baseline', row['logits']))
+            shift = margin(x.get('baseline', row['logits'])) - margin(row['logits'])
+            delta = (1 if row['gold'] else -1) * (margin(x['identity']) - margin(x['blocked']))
+            groups[row['view'], x['layer'], x['target']].append((abs(drift), delta, abs(shift)))
+    return [dict(view=v, layer=i, target=t, n=len(a), max_identity_drift=max(x for x, _, _ in a),
+                 max_backend_shift=max(z for _, _, z in a),
+                 identity_exact=all(x == 0 for x, _, _ in a),
+                 mean_gold_margin_drop=float(np.mean([y for _, y, _ in a]))) for (v,i,t), a in groups.items()]

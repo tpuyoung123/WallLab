@@ -1,0 +1,42 @@
+schema: walllab/v1
+kind: evaluation
+config:
+  version: 1
+  run_id: wall_4b_12_vs_24
+  dataset:
+    $ref: ../datasets/wall_4b_12_vs_24.yaml
+  model:
+    $ref: ../models/qwen3_vl_4b_instruct_15g.yaml
+  windows:
+    clip12:
+      offsets:
+      - -5
+      - 6
+    clip24:
+      offsets:
+      - -12
+      - 11
+      single_impact: true
+  arms:
+    reversal12:
+      question: reversal
+      window: clip12
+    reversal24:
+      question: reversal
+      window: clip24
+    ratio12:
+      question: ratio
+      window: clip12
+      thresholds:
+      - 0.25
+      - 0.333
+      - 0.5
+    ratio24:
+      question: ratio
+      window: clip24
+      thresholds:
+      - 0.25
+      - 0.333
+      - 0.5
+  statistics:
+    $ref: ../statistics/wall_4b_12_vs_24.yaml

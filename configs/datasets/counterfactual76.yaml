@@ -1,0 +1,22 @@
+protocol: physics76_v1
+sources:
+  training_v5:
+    groups: 60
+    sha256: 0e2a0565dd0ed5ac300de003dab5c28899b650575a56764d867109d082220c2f
+  wall_dynamics_v8:
+    groups: 16
+    sha256: 2b892e966237524ac9529906e6bce17f17f7be22ae263ee820d9fe33b7e499b4
+splits:
+  train: 48
+  dev: 12
+  test: 16
+views:
+- M_mid
+- B3
+fps: 150
+cuts:
+- 16
+- 24
+prompt: A red ball bounces off a wall in the first trial. Some frames may be hidden. After the gray interval,
+  the ball is launched again with the same initial conditions and elasticity. A yellow pad is now flush with
+  the floor. In the second trial, will the ball first land on the yellow pad? Answer YES or NO.

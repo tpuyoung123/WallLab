@@ -1,0 +1,6 @@
+labels: []
+relations:
+  gt: farther from
+  lt: closer to
+templates:
+  direct: In which image is the red object {relation} the dark wall? Answer only A or B.

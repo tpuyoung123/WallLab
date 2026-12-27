@@ -1,0 +1,139 @@
+schema: walllab/v1
+kind: evaluation
+config:
+  version: 3
+  run_id: wall_layer_roi_indep_probe9_think4096_20261222
+  dataset:
+    $ref: ../datasets/wall_layer_bipolar_probe9_think4096_20261221.yaml
+  models:
+    think4:
+      $ref: ../models/qwen3_vl_4b_thinking_12g.yaml
+  sampling:
+    $ref: ../sampling/wall_layer_roi_controls_probe9_think4096_20261221.yaml
+  views:
+    c1_post:
+      window: post_firstlast
+      layout: dual_image
+      source: within_clip
+      member: 1
+      crop: &id001
+      - 86
+      - 0
+      - 256
+      - 170
+      size:
+      - 256
+      - 256
+      labels:
+      - 'Image A: '
+      - ' Image B: '
+      separator: ' '
+    c1_pre:
+      window: pre_firstlast
+      layout: dual_image
+      source: within_clip
+      member: 1
+      crop: *id001
+      size:
+      - 256
+      - 256
+      labels:
+      - 'Image A: '
+      - ' Image B: '
+      separator: ' '
+    c0_post:
+      window: post_firstlast
+      layout: dual_image
+      source: within_clip
+      member: 0
+      crop: *id001
+      size:
+      - 256
+      - 256
+      labels:
+      - 'Image A: '
+      - ' Image B: '
+      separator: ' '
+    c0_pre:
+      window: pre_firstlast
+      layout: dual_image
+      source: within_clip
+      member: 0
+      crop: *id001
+      size:
+      - 256
+      - 256
+      labels:
+      - 'Image A: '
+      - ' Image B: '
+      separator: ' '
+  tasks:
+    static_distance:
+      measure: wall_normal_distance
+      at: last_visible
+      compare: second_vs_first
+      mode: observed
+  prompts:
+    $ref: ../prompts/wall_layer_roi_controls_probe9_think4096_20261221.yaml
+  answers:
+    $ref: ../answers/wall_layer_roi_indep_probe9_think4096_20261222.yaml
+  defaults:
+    models:
+    - think4
+    orders:
+    - AB
+    relations:
+    - gt
+    answers:
+    - yesno
+    interpolation: bicubic
+  groups:
+  - task: static_distance
+    views:
+    - c1_post
+    templates:
+    - pair_distance_sep
+    orders:
+    - AB
+    relations:
+    - gt
+    answers:
+    - yesno
+  - task: static_distance
+    views:
+    - c1_pre
+    templates:
+    - pair_distance_sep
+    orders:
+    - AB
+    relations:
+    - gt
+    answers:
+    - yesno
+  - task: static_distance
+    views:
+    - c0_post
+    templates:
+    - pair_distance_sep
+    orders:
+    - AB
+    relations:
+    - gt
+    answers:
+    - yesno
+  - task: static_distance
+    views:
+    - c0_pre
+    templates:
+    - pair_distance_sep
+    orders:
+    - AB
+    relations:
+    - gt
+    answers:
+    - yesno
+  statistics:
+    $ref: ../statistics/wall_c1_holdout26_choose_controls_20261222.yaml
+  reuse:
+    sources: []
+    on_miss: infer

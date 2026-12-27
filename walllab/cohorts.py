@@ -175,7 +175,7 @@ def build_c1_crops(root, cohort_path, out_dir, prefix, offsets=(('t21', 21), ('t
                          for name, rows in stats_out.items()})
 
 
-def main():
+def parser():
     ap = argparse.ArgumentParser()
     sp = ap.add_subparsers(dest='cmd', required=True)
     p = sp.add_parser('wall45')
@@ -199,7 +199,11 @@ def main():
     p.add_argument('--out', required=True)
     p.add_argument('--early-end', type=int, default=110)
     p.add_argument('--include-key2', action='store_true')
-    a = ap.parse_args()
+    return ap
+
+
+def main(argv=None):
+    a = parser().parse_args(argv)
     if a.cmd == 'wall45':
         print(build_wall45(a.audit, a.clips, a.out, a.array_prefix))
     elif a.cmd == 'subset':

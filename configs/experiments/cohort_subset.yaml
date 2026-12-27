@@ -1,0 +1,9 @@
+schema: walllab/v1
+kind: utility
+config:
+  run_id: cohort_subset
+  tool: cohort
+  action: subset
+  options:
+    all: configs/cohorts/wall45_original.json
+    exclude: configs/cohorts/wall18.json

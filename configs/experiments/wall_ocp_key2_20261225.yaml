@@ -1,0 +1,107 @@
+schema: walllab/v1
+kind: evaluation
+config:
+  version: 3
+  run_id: wall_ocp_key2_20261225
+  dataset:
+    $ref: ../datasets/wall_ocp_key2_20261225.yaml
+  models:
+    qwen3_4b_instruct:
+      $ref: ../models/qwen3_vl_4b_instruct.yaml
+  sampling:
+    $ref: ../sampling/wall_ocp_key2_20261225.yaml
+  views:
+    key2_t66_256:
+      window: key2_t66
+      layout: dual_image
+      source: within_clip
+      crop: null
+      size:
+      - 256
+      - 256
+      labels:
+      - 'Image 1 (Early rebound frame): '
+      - 'Image 2 (Late reset frame): '
+      separator: '
+
+        '
+    key2_f110_256:
+      window: key2_f110
+      layout: dual_image
+      source: within_clip
+      crop: null
+      size:
+      - 256
+      - 256
+      labels:
+      - 'Image 1 (Early rebound frame): '
+      - 'Image 2 (Late reset frame): '
+      separator: '
+
+        '
+    key2_f110_512:
+      window: key2_f110
+      layout: dual_image
+      source: within_clip
+      crop: null
+      size:
+      - 512
+      - 512
+      labels:
+      - 'Image 1 (Early rebound frame): '
+      - 'Image 2 (Late reset frame): '
+      separator: '
+
+        '
+    key2_gray_256:
+      window: key2_f110
+      layout: dual_image
+      source: within_clip
+      crop: null
+      size:
+      - 256
+      - 256
+      labels:
+      - 'Image 1 (Early rebound frame): '
+      - 'Image 2 (Late reset frame): '
+      separator: '
+
+        '
+      hide_slots:
+      - 0
+      - 1
+  tasks:
+    contact_key2:
+      measure: contact
+      at: last_visible
+      compare: threshold
+      threshold: 0.5
+      mode: observed
+  prompts:
+    $ref: ../prompts/wall_ocp_key2_20261225.yaml
+  answers:
+    $ref: ../answers/wall_ocp_key2_20261225.yaml
+  defaults:
+    models:
+    - qwen3_4b_instruct
+    orders:
+    - AB
+    relations:
+    - gt
+    answers:
+    - gen_yesno
+    interpolation: bicubic
+  groups:
+  - task: contact_key2
+    templates:
+    - ocp_key2_v2
+    views:
+    - key2_t66_256
+    - key2_f110_256
+    - key2_f110_512
+    - key2_gray_256
+  statistics:
+    $ref: ../statistics/wall_ocp_key2_20261225.yaml
+  reuse:
+    sources: []
+    on_miss: infer

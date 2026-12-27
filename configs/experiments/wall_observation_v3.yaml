@@ -1,0 +1,98 @@
+schema: walllab/v1
+kind: evaluation
+config:
+  version: 3
+  run_id: wall_observation_v3_01
+  dataset:
+    $ref: ../datasets/wall_c1_ab.yaml
+  models:
+    q4:
+      $ref: ../models/qwen3_vl_4b_instruct.yaml
+  sampling:
+    $ref: ../sampling/wall_observation_v3.yaml
+  views:
+    full256:
+      window: impact
+      layout: dual_video
+      crop: null
+      size: &id001
+      - 256
+      - 256
+    roi256:
+      window: impact
+      layout: dual_video
+      crop: &id002
+      - 96
+      - 0
+      - 224
+      - 128
+      size: &id003
+      - 256
+      - 256
+    full256_still:
+      window: impact
+      layout: dual_image
+      crop: null
+      size: *id001
+    full256_panel:
+      window: impact
+      layout: side_by_side
+      crop: null
+      size: *id001
+      labels:
+      - ''
+    roi256_still:
+      window: impact
+      layout: dual_image
+      crop: *id002
+      size: *id003
+    roi256_panel:
+      window: impact
+      layout: side_by_side
+      crop: *id002
+      size: *id003
+      labels:
+      - ''
+  tasks:
+    current:
+      measure: wall_normal_distance
+      at: last_visible
+      compare: second_vs_first
+      mode: observed
+  prompts:
+    $ref: ../prompts/wall_observation_v3.yaml
+  answers:
+    $ref: ../answers/wall_c1_roi_20261220.yaml
+  defaults:
+    models:
+    - q4
+    orders:
+    - AB
+    - BA
+    relations:
+    - gt
+    - lt
+    answers:
+    - binary
+    interpolation: bicubic
+  groups:
+  - task: current
+    templates:
+    - now
+    views:
+    - full256
+    - roi256
+    - full256_still
+    - roi256_still
+  - task: current
+    templates:
+    - panel
+    views:
+    - full256_panel
+    - roi256_panel
+  statistics:
+    $ref: ../statistics/wall_observation_v3.yaml
+  reuse:
+    sources:
+    - ../test_results/wall_eval_yaml/wall_p5_resolution_20261215_01
+    on_miss: infer

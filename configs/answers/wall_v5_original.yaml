@@ -1,0 +1,9 @@
+binary:
+  scoring: next_token
+  tokens:
+  - 'YES'
+  - 'NO'
+  maps_to:
+  - true
+  - false
+  tie_epsilon: 0.0

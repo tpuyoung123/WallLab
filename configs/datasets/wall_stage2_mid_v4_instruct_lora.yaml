@@ -1,0 +1,10 @@
+pilot: ../outputs/training_v4/pilot_v4.jsonl
+pilot_sha256: ce1cf13a733c1298b071c732cecd2994d949791cddee13f0a08f8f24f8f6afd5
+manifest: ../outputs/training_v4/manifest_v4.json
+manifest_sha256: fad7395f8d2cae4f0eea87279e318968d48d762d1afd94300207b8ffb865d870
+audit: ../outputs/training_v4/audit_report_v4.json
+audit_sha256: f0dd0d89e8ea5018c4eabe8112fa70b335f6d4cd1dd38d20144c7d9cec8726b7
+train_split: train
+eval_split: dev
+expect_train: 2740
+expect_eval: 376

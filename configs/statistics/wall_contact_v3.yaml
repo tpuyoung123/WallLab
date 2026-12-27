@@ -1,0 +1,10 @@
+unit: pair_id
+draws: 50000
+seed: 20261215
+contrasts:
+- within: contact
+  axis: view
+  reference: B1
+  levels:
+  - B0
+  - B4

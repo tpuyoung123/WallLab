@@ -1,0 +1,21 @@
+binary:
+  scoring: next_token
+  tokens:
+  - 'YES'
+  - 'NO'
+  maps_to:
+  - true
+  - false
+  tie_epsilon: 0.0
+generated:
+  scoring: generate
+  tokens:
+  - 'YES'
+  - 'NO'
+  maps_to:
+  - true
+  - false
+  greedy: true
+  batch: 1
+  max_new_tokens: 16
+  parse: \A\s*(YES|NO)[.]?\s*\Z

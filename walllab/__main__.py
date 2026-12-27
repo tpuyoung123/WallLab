@@ -1,5 +1,4 @@
 """One command path for all visual and text conditions."""
-import argparse
 import fcntl
 import json
 import os
@@ -327,8 +326,8 @@ def execute(cfg,plan,images,d,resume):
         torch.cuda.empty_cache()
 
 
-def run_cli(args):
-    cfg=config(Path(args.config))
+def run_cli(args, cfg=None):
+    if cfg is None: cfg=config(Path(args.config))
     d=(Path(args.out).resolve() if args.out else HOME/'outputs')/cfg['run_id']
     d.mkdir(parents=True,exist_ok=True)
     with (d/'lock').open('a') as lock:
@@ -354,39 +353,32 @@ def run_cli(args):
             print(now(),'reused',result['reused'],'new',result['new'])
 
 
+def replay_cli(a):
+    d=a.run.resolve()
+    out=replay(d)
+    if a.archive:
+        need(read(d/'plan.json').get('format')==3,'legacy archives are read only')
+        dst=inside(HOME.parent/'test_results/wall_eval_yaml',read(d/'config.resolved.json')['run_id'])
+        dst.mkdir(parents=True,exist_ok=False)
+        names=list(FILES)+[p.name for p in d.glob('*.log')]
+        if 'layouts' in read(d/'config.resolved.json')['dataset']:
+            names.extend(['equivalence.json','progress.json'])
+            names.extend(f.name for f in d.glob('model_*.json'))
+        for f in names:
+            if f!='metrics.json': shutil.copy2(d/f,dst/f)
+        write(dst/'metrics.json',out)
+        write(dst/'verified.json',dict(utc=now(),sha256={f:file_sha(dst/f) for f in names}))
+        out['archive']=str(dst)
+    print(json.dumps(out,ensure_ascii=False))
+
+
 def main():
-    parser=argparse.ArgumentParser()
-    commands=parser.add_subparsers(dest='command',required=True)
-    for name in ('plan','preflight','run'):
-        p=commands.add_parser(name)
-        p.add_argument('--config',required=True)
-        p.add_argument('--out')
-        if name=='run': p.add_argument('--resume',action='store_true')
-    p=commands.add_parser('replay')
-    p.add_argument('--run',type=Path,required=True)
-    p.add_argument('--archive',action='store_true')
-    a=parser.parse_args()
+    from .cli import parse, execute
     try:
-        if a.command!='replay': return run_cli(a)
-        d=a.run.resolve()
-        out=replay(d)
-        if a.archive:
-            need(read(d/'plan.json').get('format')==3,'legacy archives are read only')
-            dst=inside(HOME.parent/'test_results/wall_eval_yaml',read(d/'config.resolved.json')['run_id'])
-            dst.mkdir(parents=True,exist_ok=False)
-            names=list(FILES)+[p.name for p in d.glob('*.log')]
-            if 'layouts' in read(d/'config.resolved.json')['dataset']:
-                names.extend(['equivalence.json','progress.json'])
-                names.extend(f.name for f in d.glob('model_*.json'))
-            for f in names:
-                if f!='metrics.json': shutil.copy2(d/f,dst/f)
-            write(dst/'metrics.json',out)
-            write(dst/'verified.json',dict(utc=now(),sha256={f:file_sha(dst/f) for f in names}))
-            out['archive']=str(dst)
-        print(json.dumps(out,ensure_ascii=False))
-    except (ValueError,FileNotFoundError,BlockingIOError) as exc:
-        parser.exit(2,f'walllab: {exc}\n')
+        execute(parse(), run_cli, replay_cli)
+    except (ValueError, FileNotFoundError, FileExistsError, BlockingIOError, KeyError, TypeError) as exc:
+        raise SystemExit(f'walllab: {exc}') from exc
 
 
-if __name__=='__main__':
+if __name__ == '__main__':
     main()

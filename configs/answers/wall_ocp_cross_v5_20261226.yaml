@@ -1,0 +1,14 @@
+binary:
+  scoring: generate
+  tokens:
+  - 'YES'
+  - 'NO'
+  maps_to:
+  - true
+  - false
+  max_new_tokens: 64
+  greedy: true
+  seed: 20261226
+  batch: 6
+  parse: (?im)^\s*(?:ANSWER\s*[:：]\s*)?\**(YES|NO)\b
+  record_yesno_logits: true

@@ -1,0 +1,16 @@
+labels:
+- 'Image A: '
+- ' Image B: '
+relations:
+  gt: farther from
+  lt: closer to
+templates:
+  obs_only: 'Look at the two images. Image A and Image B each show a small moving object on the floor near a wooden
+    wall.
+
+    For each image, estimate the horizontal position of the small object''s center and the wooden wall''s nearest
+    visible vertical face on a 0-1000 scale (0 = left edge, 1000 = right edge).
+
+    Output exactly one line in this format and nothing else:
+
+    OBS: A_obj=<number>, A_wall=<number>, B_obj=<number>, B_wall=<number>'

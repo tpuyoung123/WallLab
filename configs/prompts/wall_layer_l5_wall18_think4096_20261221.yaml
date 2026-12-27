@@ -1,0 +1,12 @@
+labels:
+- ''
+relations:
+  gt: greater than
+  lt: less than
+templates:
+  next_step_word: 'Look at the video clip. After the clip ends, in the next frame, will the distance between the
+    small object and the wooden wall increase or decrease?
+
+    Answer only INCREASE or DECREASE.
+
+    First write at most one short observation line, then write a final line: ANSWER: INCREASE or ANSWER: DECREASE.'

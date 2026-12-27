@@ -1,0 +1,58 @@
+schema: walllab/v1
+kind: evaluation
+config:
+  version: 3
+  run_id: wall_c1_holdout26_single_obs_20261222
+  dataset:
+    $ref: ../datasets/wall_c1_holdout26_choose_controls_20261222.yaml
+  models:
+    q4:
+      $ref: ../models/qwen3_vl_4b_instruct.yaml
+  sampling:
+    $ref: ../sampling/wall_c1_holdout26_obs_decouple_20261222.yaml
+  views:
+    single_roi512_t66:
+      window: t66
+      layout: image
+      source: each
+      crop: null
+      crop_schedule: configs/crops/wall_holdout26_c1_t66_roi.json
+      size:
+      - 512
+      - 512
+      labels:
+      - 'Image: '
+  tasks:
+    single:
+      measure: wall_normal_distance
+      at: last_visible
+      compare: threshold
+      threshold: 0.0
+      mode: unlabeled
+  prompts:
+    $ref: ../prompts/wall_c1_holdout26_single_obs_20261222.yaml
+  answers:
+    $ref: ../answers/wall_c1_holdout26_single_obs_20261222.yaml
+  defaults:
+    models:
+    - q4
+    orders:
+    - AB
+    relations:
+    - gt
+    answers:
+    - obs_single
+    interpolation: bicubic
+  groups:
+  - task: single
+    templates:
+    - obs_single_image
+    answers:
+    - obs_single
+    views:
+    - single_roi512_t66
+  statistics:
+    $ref: ../statistics/wall_c1_holdout26_choose_controls_20261222.yaml
+  reuse:
+    sources: []
+    on_miss: infer

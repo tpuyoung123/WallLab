@@ -1,0 +1,2 @@
+video_root: ../data/physion_plusplus/testdata_v1
+cohort: configs/wall_dev12_cohort.json

@@ -1,0 +1,8 @@
+schema: walllab/v1
+kind: utility
+config:
+  run_id: manifest_v1
+  tool: dataset
+  action: manifest
+  options:
+    subset_root: ../data/physion_plusplus/subset_v1

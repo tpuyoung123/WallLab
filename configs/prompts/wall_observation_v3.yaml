@@ -1,0 +1,11 @@
+labels:
+- 'Original trial (first clip): '
+- ' Comparison trial (second clip): '
+relations:
+  gt: farther from
+  lt: closer to
+templates:
+  now: Compare the two actual trials at the last visible frame in each clip. Is the object in the second trial {relation}
+    the wall than in the original trial? Answer only YES or NO.
+  panel: Compare the left (original) and right (second) panels at the last visible frame. Is the object in the second
+    panel {relation} the wall than in the original panel? Answer only YES or NO.

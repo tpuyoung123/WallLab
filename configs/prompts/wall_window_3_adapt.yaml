@@ -1,0 +1,9 @@
+labels:
+- 'Clip A: '
+- 'Clip B: '
+relations:
+  gt: contact
+templates:
+  L7: The scene resets between two trials with the same moving object. Some frames may be hidden. Use the final
+    frame to identify the object highlighted in red and the floor pad highlighted in yellow. The pad has moved.
+    After the video ends, will the object touch the pad in its new position? Answer YES or NO.

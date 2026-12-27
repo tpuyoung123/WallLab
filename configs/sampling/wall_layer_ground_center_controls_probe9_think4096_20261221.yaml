@@ -1,0 +1,32 @@
+t0:
+  anchor: first_wall_collision
+  offsets:
+  - 0
+  - 0
+  stride: 1
+  fps: 30
+  time: local
+t11:
+  anchor: first_wall_collision
+  offsets:
+  - 11
+  - 11
+  stride: 1
+  fps: 30
+  time: local
+tm13:
+  anchor: first_wall_collision
+  offsets:
+  - -13
+  - -13
+  stride: 1
+  fps: 30
+  time: local
+tm2:
+  anchor: first_wall_collision
+  offsets:
+  - -2
+  - -2
+  stride: 1
+  fps: 30
+  time: local

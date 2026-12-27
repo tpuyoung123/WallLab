@@ -30,18 +30,13 @@ def inside(root, name):
     return p
 
 def config(path):
-    import yaml
-    class Unique(yaml.SafeLoader):
-        pass
-    def mapping(loader,node):
-        out={}
-        for key,val in node.value:
-            name=loader.construct_object(key)
-            need(isinstance(name,str) and name not in out, f"invalid/duplicate YAML key: {name}")
-            out[name]=loader.construct_object(val)
-        return out
-    Unique.add_constructor("tag:yaml.org,2002:map", mapping)
-    c=yaml.load(path.read_text(encoding="utf-8"), Loader=Unique)
+    from .config_tree import resolve
+    kind, cfg = resolve(path)
+    need(kind == 'evaluation', 'expected evaluation config')
+    return cfg
+
+
+def validate_config(c):
     def keys(obj, required, optional=()):
         need(isinstance(obj,dict) and set(required)<=obj.keys()<=set(required)|set(optional),f"expected keys {required}; optional {optional}: {obj}")
     if isinstance(c,dict) and c.get("version")==3:

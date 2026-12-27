@@ -1,0 +1,27 @@
+gen_yesno:
+  scoring: generate
+  tokens:
+  - 'YES'
+  - 'NO'
+  maps_to:
+  - true
+  - false
+  max_new_tokens: 4096
+  greedy: false
+  temperature: 0.6
+  top_p: 0.95
+  top_k: 20
+  repetition_penalty: 1.0
+  no_repeat_ngram_size: 24
+  stop_strings:
+  - '
+
+    ANSWER: YES'
+  - '
+
+    ANSWER: NO'
+  - 'ANSWER: YES'
+  - 'ANSWER: NO'
+  seed: 1234
+  parse: (?:ANSWER\s*[:：]\s*\**\s*|(?:\n|^)[ \t]*\**\s*)(YES|NO)\**\s*[.!]?\s*$
+  batch: 6

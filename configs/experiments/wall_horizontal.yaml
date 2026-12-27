@@ -1,0 +1,213 @@
+schema: walllab/v1
+kind: evaluation
+config:
+  version: 3
+  run_id: wall_horizontal_20261215_01
+  dataset:
+    $ref: ../datasets/wall_c1_ab.yaml
+  models:
+    q4:
+      $ref: ../models/qwen3_vl_4b_instruct.yaml
+  sampling:
+    $ref: ../sampling/wall_c1_ab.yaml
+  views:
+    scene_ab_t21:
+      window: t21
+      layout: dual_image
+      crop: null
+      size:
+      - 256
+      - 256
+      labels:
+      - 'Image A: '
+      - ' Image B: '
+    scene_ab_t66:
+      window: t66
+      layout: dual_image
+      crop: null
+      size:
+      - 256
+      - 256
+      labels:
+      - 'Image A: '
+      - ' Image B: '
+    dot_ab_t21:
+      window: t21
+      layout: dual_image
+      crop: null
+      size:
+      - 256
+      - 256
+      labels:
+      - 'Image A: '
+      - ' Image B: '
+      marker_radius: 12
+    dot_ab_t66:
+      window: t66
+      layout: dual_image
+      crop: null
+      size:
+      - 256
+      - 256
+      labels:
+      - 'Image A: '
+      - ' Image B: '
+      marker_radius: 12
+    stack_ab_t21:
+      window: t21
+      layout: stacked
+      crop: null
+      size:
+      - 256
+      - 256
+      labels:
+      - 'The upper dot is A. The lower dot is B. '
+      marker_radius: 12
+    stack_ab_t66:
+      window: t66
+      layout: stacked
+      crop: null
+      size:
+      - 256
+      - 256
+      labels:
+      - 'The upper dot is A. The lower dot is B. '
+      marker_radius: 12
+    scene_ba_t21:
+      window: t21
+      layout: dual_image
+      crop: null
+      size:
+      - 256
+      - 256
+      labels:
+      - 'Image B: '
+      - ' Image A: '
+    scene_ba_t66:
+      window: t66
+      layout: dual_image
+      crop: null
+      size:
+      - 256
+      - 256
+      labels:
+      - 'Image B: '
+      - ' Image A: '
+    dot_ba_t21:
+      window: t21
+      layout: dual_image
+      crop: null
+      size:
+      - 256
+      - 256
+      labels:
+      - 'Image B: '
+      - ' Image A: '
+      marker_radius: 12
+    dot_ba_t66:
+      window: t66
+      layout: dual_image
+      crop: null
+      size:
+      - 256
+      - 256
+      labels:
+      - 'Image B: '
+      - ' Image A: '
+      marker_radius: 12
+    stack_ba_t21:
+      window: t21
+      layout: stacked
+      crop: null
+      size:
+      - 256
+      - 256
+      labels:
+      - 'The upper dot is B. The lower dot is A. '
+      marker_radius: 12
+    stack_ba_t66:
+      window: t66
+      layout: stacked
+      crop: null
+      size:
+      - 256
+      - 256
+      labels:
+      - 'The upper dot is B. The lower dot is A. '
+      marker_radius: 12
+  tasks:
+    horizontal:
+      measure: screen_x
+      at: last_visible
+      compare: second_vs_first
+      mode: observed
+  prompts:
+    $ref: ../prompts/wall_horizontal.yaml
+  answers:
+    $ref: ../answers/wall_horizontal.yaml
+  defaults:
+    models:
+    - q4
+    orders:
+    - AB
+    - BA
+    relations:
+    - gt
+    - lt
+    answers:
+    - first_a
+    interpolation: bicubic
+  groups:
+  - task: horizontal
+    templates:
+    - compare
+    views:
+    - scene_ab_t21
+    - scene_ab_t66
+    answers:
+    - first_a
+  - task: horizontal
+    templates:
+    - compare
+    views:
+    - dot_ab_t21
+    - dot_ab_t66
+    answers:
+    - first_a
+  - task: horizontal
+    templates:
+    - stack
+    views:
+    - stack_ab_t21
+    - stack_ab_t66
+    answers:
+    - first_a
+  - task: horizontal
+    templates:
+    - compare
+    views:
+    - scene_ba_t21
+    - scene_ba_t66
+    answers:
+    - first_b
+  - task: horizontal
+    templates:
+    - compare
+    views:
+    - dot_ba_t21
+    - dot_ba_t66
+    answers:
+    - first_b
+  - task: horizontal
+    templates:
+    - stack
+    views:
+    - stack_ba_t21
+    - stack_ba_t66
+    answers:
+    - first_b
+  statistics:
+    $ref: ../statistics/wall_horizontal.yaml
+  reuse:
+    sources: []
+    on_miss: infer

@@ -1,0 +1,35 @@
+fps: 30
+early:
+- 0
+- 3
+- 6
+- 9
+- 12
+- 14
+- 16
+- 18
+- 21
+- 25
+- 30
+- 36
+- 43
+- 52
+- 65
+- 81
+middle_count: 8
+late:
+- reset
+- reset+20
+- cut-5:cut
+gray_slots:
+  B0: []
+  M_mid:
+  - 16
+  - 24
+  B3:
+  - 0
+  - 24
+gap_counts:
+- 0
+- 8
+- 24

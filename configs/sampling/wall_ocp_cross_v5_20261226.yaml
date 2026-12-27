@@ -1,0 +1,4 @@
+cross_v5:
+  schedule: cross_v5
+  fps: 30
+  time: native

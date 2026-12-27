@@ -1,0 +1,12 @@
+schema: walllab/v1
+kind: utility
+config:
+  run_id: select_v5
+  tool: v5
+  action: select
+  options:
+    training:
+      $ref: wall_stage2_mid_v5_instruct_lora.yaml
+    run: ../outputs/training_v5/runs/wall_stage2_mid_v5_instruct_lora
+    metric: macro_cell
+    tie: earlier

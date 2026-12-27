@@ -1,0 +1,11 @@
+schema: walllab/v1
+kind: utility
+config:
+  run_id: pilot_v1
+  tool: dataset
+  action: pilot
+  options:
+    subset_root: ../data/physion_plusplus/subset_v1
+    manifest: ../outputs/training_v1/manifest.json
+    total: 2000
+    seed: 20261221

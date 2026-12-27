@@ -1,0 +1,5 @@
+root: ../outputs/wall_v5_transfer
+sources:
+  clips.json: a38ba0bb768be88319df90dd5d7e4f56f4740ed9d99a21847539b410493f8094
+  protocol.json: 7e55db537b656cd84d6f183dbfa727fc2e6c50f82b83cbee3b610b8d8ba2960e
+expected_pairs: 45

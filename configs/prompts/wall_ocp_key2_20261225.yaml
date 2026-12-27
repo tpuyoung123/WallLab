@@ -1,0 +1,27 @@
+labels:
+- 'Image 1 (Early rebound frame): '
+- 'Image 2 (Late reset frame): '
+relations:
+  gt: contact
+templates:
+  ocp_key2_v2: 'Setup: You are shown two images from the SAME stationary camera of the SAME object.
+
+    - Image 1 (Early rebound): Shows where the object ended up after hitting the wooden wall and rebounding across
+    the room (low elasticity lands/stays NEAR the wooden wall; high elasticity rebounds FAR away from the wooden
+    wall). If Image 1 is completely solid gray, the early rebound is OCCLUDED.
+
+    - Image 2 (Late reset): The scene resets. The SAME object (highlighted in red) will be launched into the wooden
+    wall at the SAME speed again, and will rebound to the SAME distance from the wall as in Image 1. The yellow-highlighted
+    region on the floor is the target pad (either NEAR the wooden wall or FAR from the wooden wall).
+
+
+    Task: After the object rebounds off the wooden wall in Image 2, will the red-highlighted object contact the
+    yellow-highlighted target pad?
+
+    Respond using exactly these three lines:
+
+    EARLY_REBOUND: NEAR, FAR, or OCCLUDED
+
+    LATE_PAD: NEAR or FAR
+
+    ANSWER: YES or NO'

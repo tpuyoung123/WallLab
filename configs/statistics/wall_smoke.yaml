@@ -1,0 +1,4 @@
+unit: pair_id
+draws: 10000
+seed: 20261207
+contrasts: []

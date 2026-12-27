@@ -653,7 +653,7 @@ def run_probe(manifest_path: Path, out_dir: Path, model_path: Path, batch: int =
     return metrics
 
 
-def main():
+def parser():
     ap = argparse.ArgumentParser()
     sub = ap.add_subparsers(dest="cmd", required=True)
     b = sub.add_parser("build"); b.add_argument("--out", required=True); b.add_argument("--n-scenes", type=int, default=9); b.add_argument("--seed", type=int, default=20261222)
@@ -676,7 +676,11 @@ def main():
     bp = sub.add_parser("bipolar"); bp.add_argument("--src", required=True); bp.add_argument("--out", required=True)
     rb = sub.add_parser("rule-bipolar"); rb.add_argument("--src", required=True); rb.add_argument("--out", required=True)
     rb.add_argument("--style", choices=RULE_STYLES, default="observe")
-    a = ap.parse_args()
+    return ap
+
+
+def main(argv=None):
+    a = parser().parse_args(argv)
     if a.cmd == "build":
         m = build_synthetic_pilot(Path(a.out), a.n_scenes, a.seed)
         print(json.dumps(dict(cases=len(m["cases"]), scenes=len(m["scenes"])), ensure_ascii=False))

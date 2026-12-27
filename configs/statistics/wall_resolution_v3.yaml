@@ -1,0 +1,21 @@
+unit: pair_id
+draws: 50000
+seed: 20261215
+contrasts:
+- within: current
+  axis: view
+  reference: full256
+  levels:
+  - full512
+  - roi256
+  - roi512
+- within: current
+  axis: view
+  reference: full512
+  levels:
+  - roi512
+- within: current
+  axis: view
+  reference: roi256
+  levels:
+  - roi512

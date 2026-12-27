@@ -1,0 +1,196 @@
+schema: walllab/v1
+kind: evaluation
+config:
+  version: 3
+  run_id: wall_layer_static_roi_probe9_think4096_20261221
+  dataset:
+    $ref: ../datasets/wall_layer_bipolar_probe9_think4096_20261221.yaml
+  models:
+    think4:
+      $ref: ../models/qwen3_vl_4b_thinking.yaml
+  sampling:
+    $ref: ../sampling/wall_layer_static_roi2_probe9_think4096_20261221.yaml
+  views:
+    post_firstlast:
+      window: post_firstlast
+      layout: side_by_side
+      source: within_clip
+      member: 1
+      crop:
+      - 96
+      - 0
+      - 256
+      - 160
+      size:
+      - 256
+      - 160
+      labels:
+      - ''
+      separator: ' '
+    pre_firstlast:
+      window: pre_firstlast
+      layout: side_by_side
+      source: within_clip
+      member: 1
+      crop:
+      - 96
+      - 0
+      - 256
+      - 160
+      size:
+      - 256
+      - 160
+      labels:
+      - ''
+      separator: ' '
+    post_firstlast_gray:
+      window: post_firstlast
+      layout: side_by_side
+      source: within_clip
+      member: 1
+      crop:
+      - 96
+      - 0
+      - 256
+      - 160
+      size:
+      - 256
+      - 160
+      labels:
+      - ''
+      separator: ' '
+      hide_slots:
+      - 0
+      - 2
+    post_last2:
+      window: post_last2
+      layout: side_by_side
+      source: within_clip
+      member: 1
+      crop:
+      - 96
+      - 0
+      - 256
+      - 160
+      size:
+      - 256
+      - 160
+      labels:
+      - ''
+      separator: ' '
+    pre_last2:
+      window: pre_last2
+      layout: side_by_side
+      source: within_clip
+      member: 1
+      crop:
+      - 96
+      - 0
+      - 256
+      - 160
+      size:
+      - 256
+      - 160
+      labels:
+      - ''
+      separator: ' '
+    post_last2_gray:
+      window: post_last2
+      layout: side_by_side
+      source: within_clip
+      member: 1
+      crop:
+      - 96
+      - 0
+      - 256
+      - 160
+      size:
+      - 256
+      - 160
+      labels:
+      - ''
+      separator: ' '
+      hide_slots:
+      - 0
+      - 2
+  tasks:
+    static_distance:
+      measure: wall_normal_distance
+      at: last_visible
+      compare: second_vs_first
+      mode: observed
+  prompts:
+    $ref: ../prompts/wall_layer_static_roi_probe9_think4096_20261221.yaml
+  answers:
+    $ref: ../answers/wall_layer_bipolar_probe9_think4096_20261221.yaml
+  defaults:
+    models:
+    - think4
+    orders:
+    - AB
+    relations:
+    - gt
+    answers:
+    - yesno
+    interpolation: bicubic
+  groups:
+  - task: static_distance
+    views:
+    - post_firstlast
+    templates:
+    - pair_distance
+    orders:
+    - AB
+    relations:
+    - gt
+    answers:
+    - yesno
+  - task: static_distance
+    views:
+    - pre_firstlast
+    templates:
+    - pair_distance
+    orders:
+    - AB
+    relations:
+    - gt
+    answers:
+    - yesno
+  - task: static_distance
+    views:
+    - post_firstlast_gray
+    templates:
+    - pair_distance
+    orders:
+    - AB
+    relations:
+    - gt
+    answers:
+    - yesno
+  - task: static_distance
+    views:
+    - post_last2
+    templates:
+    - pair_distance
+    orders:
+    - AB
+    relations:
+    - gt
+    answers:
+    - yesno
+  - task: static_distance
+    views:
+    - pre_last2
+    templates:
+    - pair_distance
+    orders:
+    - AB
+    relations:
+    - gt
+    answers:
+    - yesno
+  statistics:
+    $ref: ../statistics/wall_c1_holdout26_choose_controls_20261222.yaml
+  reuse:
+    sources: []
+    on_miss: infer

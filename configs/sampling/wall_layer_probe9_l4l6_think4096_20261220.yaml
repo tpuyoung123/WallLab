@@ -1,0 +1,16 @@
+impact12:
+  anchor: first_wall_collision
+  offsets:
+  - -8
+  - 3
+  stride: 1
+  fps: 30
+  time: local
+pre12:
+  anchor: first_wall_collision
+  offsets:
+  - -12
+  - -1
+  stride: 1
+  fps: 30
+  time: local

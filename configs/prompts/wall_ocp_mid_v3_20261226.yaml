@@ -1,0 +1,52 @@
+labels:
+- 'Clip A: '
+- 'Clip B: '
+relations:
+  gt: contact
+templates:
+  ocp_mechanics_v3: 'Setup: This video shows two segments of the SAME object separated by a solid gray occlusion
+    screen.
+
+    - Segment 1 (before the gray screen): The object hits the wooden wall and rebounds across the room onto the
+    floor. Its rebound trajectory and landing distance from the wall show its elasticity (lower elasticity lands
+    closer to the wall; higher elasticity rebounds farther from the wall).
+
+    - Segment 2 (after the gray screen): The scene resets. In the final visible frames, the SAME object (highlighted
+    in red) is moving horizontally toward the wooden wall at the same speed as in Segment 1, and after the video
+    ends it will hit the wall and rebound across the room onto the floor. The yellow-highlighted region on the floor
+    is the target pad (placed either near the wall or far from the wall).
+
+
+    Task: After the video ends and the object rebounds off the wall again, will the red-highlighted object contact
+    the yellow-highlighted target pad? (Note: an object can either fall short of a pad or overshoot past a pad.)
+
+    Respond using exactly these three lines:
+
+    EARLY_REBOUND: NEAR, FAR, or UNCLEAR (one short phrase on the visible rebound distance in Segment 1)
+
+    LATE_PAD: NEAR or FAR (whether the yellow target pad in Segment 2 is close to the wall or far from the wall)
+
+    ANSWER: YES or NO'
+  ocp_pair_v3: 'Setup: You are shown two clips (Clip A and Clip B) of the SAME scene and SAME final yellow target
+    pad position. In each clip, Segment 1 (before the gray screen) shows the object hitting the wooden wall and
+    rebounding across the room onto the floor; in the final visible frames of Segment 2 (after the gray screen),
+    the same object is moving horizontally toward the wooden wall at the same speed and will hit the wall and rebound
+    after the video ends.
+
+    - Clip A and Clip B differ ONLY in the object''s elasticity (so their rebound distances from the wall differ).
+
+    - Exactly ONE of the two clips will contact the yellow-highlighted target pad after the video ends. Compare
+    each clip''s early rebound trajectory and landing distance from the wall in Segment 1 against the yellow target
+    pad''s position in Segment 2 (noting that an object can either fall short of a far pad or overshoot past a pad).
+
+
+    Task: Which clip''s red-highlighted object will contact the yellow-highlighted target pad after the video ends?
+
+    Respond using exactly these three lines:
+
+    EARLY_COMPARE: A_FARTHER, B_FARTHER, or UNCLEAR (which clip''s object rebounded farther from the wall in Segment
+    1)
+
+    LATE_PAD: NEAR or FAR (whether the yellow target pad in Segment 2 is close to the wall or far from the wall)
+
+    ANSWER: A or B'

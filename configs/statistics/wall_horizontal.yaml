@@ -1,0 +1,54 @@
+unit: pair_id
+draws: 50000
+seed: 20261215
+contrasts:
+- within: horizontal
+  axis: view
+  reference: scene_ab_t21
+  levels:
+  - scene_ab_t66
+- within: horizontal
+  axis: view
+  reference: dot_ab_t21
+  levels:
+  - dot_ab_t66
+- within: horizontal
+  axis: view
+  reference: stack_ab_t21
+  levels:
+  - stack_ab_t66
+- within: horizontal
+  axis: view
+  reference: scene_ab_t21
+  levels:
+  - dot_ab_t21
+- within: horizontal
+  axis: view
+  reference: scene_ab_t66
+  levels:
+  - dot_ab_t66
+- within: horizontal
+  axis: view
+  reference: scene_ba_t21
+  levels:
+  - scene_ba_t66
+- within: horizontal
+  axis: view
+  reference: dot_ba_t21
+  levels:
+  - dot_ba_t66
+- within: horizontal
+  axis: view
+  reference: stack_ba_t21
+  levels:
+  - stack_ba_t66
+- within: horizontal
+  axis: view
+  reference: scene_ba_t21
+  levels:
+  - dot_ba_t21
+- within: horizontal
+  axis: view
+  reference: scene_ba_t66
+  levels:
+  - dot_ba_t66

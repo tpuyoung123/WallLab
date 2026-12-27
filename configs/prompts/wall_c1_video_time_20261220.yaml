@@ -1,0 +1,9 @@
+labels:
+- 'First image: '
+- ' Second image: '
+relations:
+  gt: farther from
+  lt: closer to
+templates:
+  plain_v: Compare the two clips at their last visible frame. Is the small object in the second clip {relation}
+    the wooden wall than in the first clip? Answer only YES or NO.

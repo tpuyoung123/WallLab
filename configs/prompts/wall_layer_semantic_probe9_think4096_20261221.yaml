@@ -1,0 +1,25 @@
+labels:
+- ''
+relations:
+  gt: greater than
+  lt: less than
+templates:
+  dir_screen_word: 'Watch the video clip. During the clip, which side of the image does the small object move toward?
+
+    Answer only LEFT or RIGHT.
+
+    First write at most one short observation line, then write a final line: ANSWER: LEFT or ANSWER: RIGHT.'
+  move_span_word: 'Watch the video clip. Compare how far the small object moves horizontally during the first quarter
+    of the clip with how far it moves horizontally during the last quarter of the clip.
+
+    In which part does it move farther horizontally?
+
+    Answer only FIRST (first quarter) or LAST (last quarter).
+
+    First write at most one short observation line, then write a final line: ANSWER: FIRST or ANSWER: LAST.'
+  next_word: 'Look at the video clip. After the clip ends, during the next few frames, will the distance between
+    the small object and the wooden wall increase or decrease?
+
+    Answer only INCREASE or DECREASE.
+
+    First write at most one short observation line, then write a final line: ANSWER: INCREASE or ANSWER: DECREASE.'

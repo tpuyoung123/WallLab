@@ -1,0 +1,60 @@
+labels:
+- ''
+relations:
+  gt: greater than
+  lt: less than
+templates:
+  dir_screen_A_left: 'Watch the video clip. During the clip, which side of the image does the small object move
+    toward?
+
+    A: toward the left side of the image
+
+    B: toward the right side of the image
+
+    First write at most one short observation line, then write a final line: ANSWER: A or ANSWER: B.'
+  dir_screen_A_right: 'Watch the video clip. During the clip, which side of the image does the small object move
+    toward?
+
+    A: toward the right side of the image
+
+    B: toward the left side of the image
+
+    First write at most one short observation line, then write a final line: ANSWER: A or ANSWER: B.'
+  move_A_first: 'Watch the video clip. Compare how far the small object moves horizontally during the first two
+    frames of the clip with how far it moves horizontally during the last two frames of the clip.
+
+    In which part does it move farther horizontally?
+
+    A: during the first two frames
+
+    B: during the last two frames
+
+    Look only at the object''s position in the frames. Write at most one short line, then write a final line: ANSWER:
+    A or ANSWER: B.'
+  move_A_last: 'Watch the video clip. Compare how far the small object moves horizontally during the first two frames
+    of the clip with how far it moves horizontally during the last two frames of the clip.
+
+    In which part does it move farther horizontally?
+
+    A: during the last two frames
+
+    B: during the first two frames
+
+    Look only at the object''s position in the frames. Write at most one short line, then write a final line: ANSWER:
+    A or ANSWER: B.'
+  next_clean_A_increase: 'Look at the video clip. After the clip ends, during the next few frames, will the distance
+    between the small object and the wooden wall increase or decrease?
+
+    A: the distance increases
+
+    B: the distance decreases
+
+    First write at most one short observation line, then write a final line: ANSWER: A or ANSWER: B.'
+  next_clean_A_decrease: 'Look at the video clip. After the clip ends, during the next few frames, will the distance
+    between the small object and the wooden wall increase or decrease?
+
+    A: the distance decreases
+
+    B: the distance increases
+
+    First write at most one short observation line, then write a final line: ANSWER: A or ANSWER: B.'

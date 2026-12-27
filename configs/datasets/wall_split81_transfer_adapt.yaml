@@ -1,0 +1,5 @@
+sources:
+  wall_rules_v7/candidate.json: 105a18a680266338cff95e25db99835e72016c7d7ab0b06bf1ac79199423f738
+  wall_rules_v7/independence.json: ca9b4d12f08b39e545afb3fac096d6e3c74e5e5f676f8da2f4f2e20343e8d214
+  training_v4/manifest_v4.json: fad7395f8d2cae4f0eea87279e318968d48d762d1afd94300207b8ffb865d870
+expected_pairs: 96

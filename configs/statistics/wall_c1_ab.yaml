@@ -1,0 +1,25 @@
+unit: pair_id
+draws: 50000
+seed: 20261215
+contrasts:
+- within: current
+  axis: template
+  reference: direct
+  levels:
+  - object
+  - select
+- within: current
+  axis: view
+  reference: images_t21
+  levels:
+  - images_t66
+- within: current
+  axis: view
+  reference: ab_t21
+  levels:
+  - ab_t66
+- within: current
+  axis: view
+  reference: ba_t21
+  levels:
+  - ba_t66

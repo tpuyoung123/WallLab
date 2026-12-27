@@ -1,0 +1,267 @@
+schema: walllab/v1
+kind: evaluation
+config:
+  version: 3
+  run_id: wall_side512_20261215_01
+  dataset:
+    $ref: ../datasets/wall_c1_ab.yaml
+  models:
+    q4:
+      $ref: ../models/qwen3_vl_4b_instruct.yaml
+  sampling:
+    $ref: ../sampling/wall_side512.yaml
+  views:
+    east_ab_t66:
+      window: t66
+      layout: dual_image
+      scene: east
+      size:
+      - 512
+      - 512
+      crop: null
+      labels:
+      - 'Image A: '
+      - ' Image B: '
+    east_ab_t90:
+      window: t90
+      layout: dual_image
+      scene: east
+      size:
+      - 512
+      - 512
+      crop: null
+      labels:
+      - 'Image A: '
+      - ' Image B: '
+    east_ba_t66:
+      window: t66
+      layout: dual_image
+      scene: east
+      size:
+      - 512
+      - 512
+      crop: null
+      labels:
+      - 'Image B: '
+      - ' Image A: '
+    east_ba_t90:
+      window: t90
+      layout: dual_image
+      scene: east
+      size:
+      - 512
+      - 512
+      crop: null
+      labels:
+      - 'Image B: '
+      - ' Image A: '
+    west_ab_t66:
+      window: t66
+      layout: dual_image
+      scene: west
+      size:
+      - 512
+      - 512
+      crop: null
+      labels:
+      - 'Image A: '
+      - ' Image B: '
+    west_ab_t90:
+      window: t90
+      layout: dual_image
+      scene: west
+      size:
+      - 512
+      - 512
+      crop: null
+      labels:
+      - 'Image A: '
+      - ' Image B: '
+    west_ba_t66:
+      window: t66
+      layout: dual_image
+      scene: west
+      size:
+      - 512
+      - 512
+      crop: null
+      labels:
+      - 'Image B: '
+      - ' Image A: '
+    west_ba_t90:
+      window: t90
+      layout: dual_image
+      scene: west
+      size:
+      - 512
+      - 512
+      crop: null
+      labels:
+      - 'Image B: '
+      - ' Image A: '
+  tasks:
+    position:
+      measure: screen_x
+      at: last_visible
+      compare: second_vs_first
+      mode: observed
+      relations:
+        gt: right
+        lt: left
+    distance:
+      measure: wall_normal_distance
+      at: last_visible
+      compare: second_vs_first
+      mode: observed
+      relations:
+        gt: farther from
+        lt: closer to
+  prompts:
+    $ref: ../prompts/wall_side512.yaml
+  answers:
+    $ref: ../answers/wall_horizontal.yaml
+  defaults:
+    models:
+    - q4
+    orders:
+    - AB
+    - BA
+    relations:
+    - gt
+    - lt
+    answers:
+    - first_a
+    interpolation: bicubic
+  groups:
+  - task: position
+    views:
+    - east_ab_t66
+    - east_ab_t90
+    templates:
+    - position
+    answers:
+    - first_a
+  - task: distance
+    views:
+    - east_ab_t66
+    - east_ab_t90
+    templates:
+    - distance
+    answers:
+    - first_a
+  - task: position
+    views:
+    - east_ba_t66
+    - east_ba_t90
+    templates:
+    - position
+    answers:
+    - first_b
+  - task: distance
+    views:
+    - east_ba_t66
+    - east_ba_t90
+    templates:
+    - distance
+    answers:
+    - first_b
+  - task: position
+    views:
+    - west_ab_t66
+    - west_ab_t90
+    templates:
+    - position
+    answers:
+    - first_a
+  - task: distance
+    views:
+    - west_ab_t66
+    - west_ab_t90
+    templates:
+    - distance
+    answers:
+    - first_a
+  - task: position
+    views:
+    - west_ba_t66
+    - west_ba_t90
+    templates:
+    - position
+    answers:
+    - first_b
+  - task: distance
+    views:
+    - west_ba_t66
+    - west_ba_t90
+    templates:
+    - distance
+    answers:
+    - first_b
+  statistics:
+    $ref: ../statistics/wall_side512.yaml
+  reuse:
+    sources: []
+    on_miss: infer
+  scenes:
+    east:
+      source: physion_mesh
+      resolution:
+      - 512
+      - 512
+      camera:
+        projection: orthographic
+        center:
+        - -0.65
+        - 1.2
+        - 0
+        yaw_deg: 0
+        elevation_deg: 0
+        pixels_per_meter: 108
+      background:
+      - 239
+      - 242
+      - 246
+      target_color:
+      - 237
+      - 56
+      - 42
+      wall_color:
+      - 62
+      - 75
+      - 96
+      light:
+      - -0.4
+      - -0.65
+      - -1.0
+      ambient: 0.5
+    west:
+      source: physion_mesh
+      resolution:
+      - 512
+      - 512
+      camera:
+        projection: orthographic
+        center:
+        - -0.65
+        - 1.2
+        - 0
+        yaw_deg: 180
+        elevation_deg: 0
+        pixels_per_meter: 108
+      background:
+      - 239
+      - 242
+      - 246
+      target_color:
+      - 237
+      - 56
+      - 42
+      wall_color:
+      - 62
+      - 75
+      - 96
+      light:
+      - -0.4
+      - -0.65
+      - -1.0
+      ambient: 0.5

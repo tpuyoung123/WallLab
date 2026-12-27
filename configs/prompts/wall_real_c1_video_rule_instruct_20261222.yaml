@@ -1,0 +1,32 @@
+labels:
+- 'Clip A: '
+- ' Clip B: '
+relations:
+  gt: the small object in Clip B is farther from the wooden wall than the small object in Clip A
+  lt: the small object in Clip B is closer to the wooden wall than the small object in Clip A
+templates:
+  coords_rule_video: 'Look at the two video clips. Each clip ends at its last visible frame and shows a small moving
+    object on the floor near a wooden wall.
+
+    At the last visible frame of each clip, estimate the horizontal position of the small object''s center and the
+    wooden wall''s nearest visible vertical face on a 0-1000 scale (0 = left edge, 1000 = right edge).
+
+    First output exactly one observation line in this format:
+
+    OBS: A_obj=<number>, A_wall=<number>, B_obj=<number>, B_wall=<number>
+
+    where A_obj and A_wall refer to the last frame of Clip A, and B_obj and B_wall refer to the last frame of Clip
+    B.
+
+    Then compute the horizontal gaps from the object''s center to the wall''s nearest face: A_gap = |A_obj - A_wall|
+    and B_gap = |B_obj - B_wall|.
+
+    Next output exactly one gap line in this format:
+
+    GAPS: A_gap=<number>, B_gap=<number>
+
+    The object with the larger gap is farther from the wall; the object with the smaller gap is closer to the wall.
+
+    Decision: If {relation}, choose B; otherwise choose A.
+
+    Then write a final line: ANSWER: A or ANSWER: B.'

@@ -1,0 +1,78 @@
+labels:
+- ''
+relations:
+  gt: greater than
+  lt: less than
+templates:
+  dir_post_A_away: 'Watch the video clip. Immediately after the small object hits the wooden wall, which direction
+    does it move?
+
+    A: away from the wall
+
+    B: toward the wall
+
+    First write at most one short observation line, then write a final line: ANSWER: A or ANSWER: B.'
+  dir_post_A_toward: 'Watch the video clip. Immediately after the small object hits the wooden wall, which direction
+    does it move?
+
+    A: toward the wall
+
+    B: away from the wall
+
+    First write at most one short observation line, then write a final line: ANSWER: A or ANSWER: B.'
+  dir_pre_A_toward: 'Watch the video clip. Just before the small object hits the wooden wall, which direction is
+    it moving?
+
+    A: toward the wall
+
+    B: away from the wall
+
+    First write at most one short observation line, then write a final line: ANSWER: A or ANSWER: B.'
+  dir_pre_A_away: 'Watch the video clip. Just before the small object hits the wooden wall, which direction is it
+    moving?
+
+    A: away from the wall
+
+    B: toward the wall
+
+    First write at most one short observation line, then write a final line: ANSWER: A or ANSWER: B.'
+  speed_A_slower: 'Watch the video clip. Compare the object''s speed along the direction perpendicular to the wall
+    just after the impact with its speed just before the impact.
+
+    Immediately after the impact, is it moving
+
+    A: more slowly than before the impact
+
+    B: more quickly than before the impact
+
+    First write at most one short observation line, then write a final line: ANSWER: A or ANSWER: B.'
+  speed_A_quicker: 'Watch the video clip. Compare the object''s speed along the direction perpendicular to the wall
+    just after the impact with its speed just before the impact.
+
+    Immediately after the impact, is it moving
+
+    A: more quickly than before the impact
+
+    B: more slowly than before the impact
+
+    First write at most one short observation line, then write a final line: ANSWER: A or ANSWER: B.'
+  next_A_increase: 'Look at the video clip. It ends shortly after the small object bounced off the wooden wall.
+
+    During the next few frames after the clip ends, what happens to the distance between the small object and the
+    wooden wall?
+
+    A: the distance increases
+
+    B: the distance decreases
+
+    First write at most one short observation line, then write a final line: ANSWER: A or ANSWER: B.'
+  next_A_decrease: 'Look at the video clip. It ends shortly after the small object bounced off the wooden wall.
+
+    During the next few frames after the clip ends, what happens to the distance between the small object and the
+    wooden wall?
+
+    A: the distance decreases
+
+    B: the distance increases
+
+    First write at most one short observation line, then write a final line: ANSWER: A or ANSWER: B.'

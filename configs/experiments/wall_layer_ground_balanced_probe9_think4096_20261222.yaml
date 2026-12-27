@@ -1,0 +1,202 @@
+schema: walllab/v1
+kind: evaluation
+config:
+  version: 3
+  run_id: wall_layer_ground_balanced_probe9_think4096_20261222
+  dataset:
+    $ref: ../datasets/wall_layer_bipolar_probe9_think4096_20261221.yaml
+  models:
+    think4:
+      $ref: ../models/qwen3_vl_4b_thinking_12g.yaml
+  sampling:
+    $ref: ../sampling/wall_layer_ground_balanced_probe9_think4096_20261222.yaml
+  views:
+    post_first:
+      window: t0
+      layout: image
+      source: each
+      member: 1
+      crop: &id001
+      - 86
+      - 0
+      - 256
+      - 170
+      size:
+      - 256
+      - 256
+      labels:
+      - ''
+      separator: '
+
+        '
+    post_last:
+      window: t11
+      layout: image
+      source: each
+      member: 1
+      crop: *id001
+      size:
+      - 256
+      - 256
+      labels:
+      - ''
+      separator: '
+
+        '
+    flip_post_first:
+      window: t0
+      layout: image
+      source: each
+      member: 1
+      crop: *id001
+      size:
+      - 256
+      - 256
+      labels:
+      - ''
+      separator: '
+
+        '
+      flip: horizontal
+    flip_post_last:
+      window: t11
+      layout: image
+      source: each
+      member: 1
+      crop: *id001
+      size:
+      - 256
+      - 256
+      labels:
+      - ''
+      separator: '
+
+        '
+      flip: horizontal
+    gray_post_first:
+      window: t0
+      layout: image
+      source: each
+      member: 1
+      crop: *id001
+      size:
+      - 256
+      - 256
+      labels:
+      - ''
+      separator: '
+
+        '
+      hide_slots:
+      - 0
+      - 1
+    gray_post_last:
+      window: t11
+      layout: image
+      source: each
+      member: 1
+      crop: *id001
+      size:
+      - 256
+      - 256
+      labels:
+      - ''
+      separator: '
+
+        '
+      hide_slots:
+      - 0
+      - 1
+  tasks:
+    grounding:
+      measure: wall_normal_distance
+      at: last_visible
+      compare: threshold
+      threshold: 999.0
+      mode: unlabeled
+  prompts:
+    $ref: ../prompts/wall_layer_ground_balanced_probe9_think4096_20261222.yaml
+  answers:
+    $ref: ../answers/wall_layer_ground_balanced_probe9_think4096_20261222.yaml
+  defaults:
+    models:
+    - think4
+    orders:
+    - AB
+    relations:
+    - gt
+    answers:
+    - raw
+    interpolation: bicubic
+  groups:
+  - task: grounding
+    views:
+    - post_first
+    templates:
+    - center_prompt
+    orders:
+    - AB
+    relations:
+    - gt
+    answers:
+    - raw
+  - task: grounding
+    views:
+    - post_last
+    templates:
+    - center_prompt
+    orders:
+    - AB
+    relations:
+    - gt
+    answers:
+    - raw
+  - task: grounding
+    views:
+    - flip_post_first
+    templates:
+    - center_prompt
+    orders:
+    - AB
+    relations:
+    - gt
+    answers:
+    - raw
+  - task: grounding
+    views:
+    - flip_post_last
+    templates:
+    - center_prompt
+    orders:
+    - AB
+    relations:
+    - gt
+    answers:
+    - raw
+  - task: grounding
+    views:
+    - gray_post_first
+    templates:
+    - center_prompt
+    orders:
+    - AB
+    relations:
+    - gt
+    answers:
+    - raw
+  - task: grounding
+    views:
+    - gray_post_last
+    templates:
+    - center_prompt
+    orders:
+    - AB
+    relations:
+    - gt
+    answers:
+    - raw
+  statistics:
+    $ref: ../statistics/wall_c1_holdout26_choose_controls_20261222.yaml
+  reuse:
+    sources: []
+    on_miss: infer

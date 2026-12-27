@@ -1,0 +1,10 @@
+schema: walllab/v1
+kind: utility
+config:
+  run_id: cohort_mid
+  tool: cohort
+  action: mid-v2
+  options:
+    src: configs/cohorts/wall45_original.json
+    early_end: 110
+    include_key2: false

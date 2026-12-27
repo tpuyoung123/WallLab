@@ -1,0 +1,12 @@
+labels:
+- 'Original trial (first clip): '
+- ' Comparison trial (second clip): '
+relations:
+  gt: farther from
+  lt: closer to
+templates:
+  original: After the video ends, will the red-highlighted object contact the yellow-highlighted object? The final
+    frame identifies both objects. Answer YES or NO.
+  invariant: The same moving object and wall appear before and after the curtain. Their physical properties do not
+    change, although the scene is rearranged. After the video ends, will the red-highlighted object contact the
+    yellow-highlighted object? The final frame identifies both objects. Answer YES or NO.

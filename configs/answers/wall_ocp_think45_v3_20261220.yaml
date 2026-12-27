@@ -1,0 +1,12 @@
+gen_yesno:
+  scoring: generate
+  tokens:
+  - 'YES'
+  - 'NO'
+  maps_to:
+  - true
+  - false
+  max_new_tokens: 4096
+  greedy: true
+  parse: ANSWER\s*[:：]\s*\**\s*(YES|NO)\b
+  batch: 6

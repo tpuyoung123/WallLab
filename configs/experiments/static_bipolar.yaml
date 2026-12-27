@@ -1,0 +1,8 @@
+schema: walllab/v1
+kind: utility
+config:
+  run_id: static_bipolar
+  tool: synthetic
+  action: bipolar
+  options:
+    src: runs/static_pilot/manifest.json

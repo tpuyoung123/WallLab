@@ -1,0 +1,6 @@
+root: ../data/physion_plusplus/testdata_v1
+cohort: configs/cohorts/probe3.json
+sha256: 57bf7c1200b44289a6379c13c7e44d3eb772e843da76d4ff137be4ba43018a96
+pair_key: pair_id
+expected_pairs: 3
+on_invalid: fail

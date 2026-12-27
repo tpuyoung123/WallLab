@@ -1,0 +1,9 @@
+layers:
+- 16
+region: early
+bidirectional: true
+controls:
+- identity
+- fixed_early
+- shuffled
+- B3

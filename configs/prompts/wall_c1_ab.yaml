@@ -1,0 +1,16 @@
+labels:
+- 'First image: '
+- ' Second image: '
+relations:
+  gt: farther from
+  lt: closer to
+templates:
+  yes_no: Is the small object in the second image {relation} the wooden wall than the small object in the first
+    image? Answer only YES or NO.
+  coded: Is the small object in the second image {relation} the wooden wall than the small object in the first image?
+    Answer A for YES or B for NO. Answer only A or B.
+  direct: In which image is the small object {relation} the wooden wall? Answer only A or B.
+  object: Which small object is {relation} the wooden wall, the one in image A or the one in image B? Answer only
+    A or B.
+  select: Compare the distances between the small object and the wooden wall in the two images. Select the image
+    in which the small object is {relation} the wooden wall. Answer only A or B.

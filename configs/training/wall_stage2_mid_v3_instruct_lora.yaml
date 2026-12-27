@@ -1,0 +1,27 @@
+objective: sft
+train_on: assistant_only
+loss_on_reasoning: false
+mask_prompt_tokens: true
+mask_vision_tokens: true
+max_seq_length: 3072
+epochs: 2
+per_device_train_batch_size: 1
+gradient_accumulation_steps: 32
+learning_rate: 0.0001
+optimizer: adamw_torch
+adam_betas:
+- 0.9
+- 0.95
+adam_epsilon: 1.0e-08
+lr_scheduler_type: cosine
+warmup_ratio: 0.03
+weight_decay: 0.01
+max_grad_norm: 1.0
+gradient_checkpointing: true
+shuffle: true
+packing: false
+dataloader_num_workers: 2
+seed: 20261226
+log_every_steps: 10
+save_every_epochs: 1
+save_total_limit: 2

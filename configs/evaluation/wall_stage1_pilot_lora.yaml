@@ -1,0 +1,16 @@
+every_epochs: 1
+max_new_tokens: 512
+greedy: false
+temperature: 0.6
+top_p: 0.95
+top_k: 20
+repetition_penalty: 1.0
+no_repeat_ngram_size: 24
+seed: 1234
+parse: ANSWER\s*[:：]\s*\**\s*([A-Za-z]+)\b
+metrics:
+- parse_rate
+- accuracy
+- balanced_accuracy
+- loop_rate
+- mean_new_tokens

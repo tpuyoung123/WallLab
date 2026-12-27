@@ -1,0 +1,10 @@
+schema: walllab/v1
+kind: utility
+config:
+  run_id: build_v5
+  tool: v5
+  action: build
+  options:
+    source: ../outputs/training_v5
+    manifest: ../outputs/training_v4/manifest_v4.json
+    recipe: frozen_v5
