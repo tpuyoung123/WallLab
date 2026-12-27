@@ -181,3 +181,23 @@ pair_margins:
   standard: 0.4
   hard_min: 0.2
   hard_max: 0.35
+windows:
+  curtain: [-8, 23]
+  static: [66, 66]
+  span: [-12, 11]
+  collision: [-8, 3]
+  direction:
+    pre12: [-12, -1]
+    post12: [0, 11]
+  forecast:
+    post12: [0, 11]
+    pre12early: [-13, -2]
+keyframes:
+  span: [0, 5, 18, 23]
+  reversal: [0, 5, 11]
+wall_center_margin: 12
+pair_candidates: 60
+min_ratio_difference: 0.10
+motion_margins:
+  elasticity: 0.18
+  forecast_long: 0.30

@@ -35,6 +35,18 @@ from walllab.data.sft import processor_media_kwargs as processor_media_kwargs
 from walllab.data.sft import render_media as render_media
 
 PILOT = SETTINGS["pilot"]
+WINDOWS = PILOT["windows"]
+STATIC_OFFSET = WINDOWS["static"][0]
+HIDE_END = PHYSICAL["original_cuts"][1]
+
+
+def collision_indices(entry, offsets):
+    """Resolve inclusive offsets around the first wall hit."""
+    lo, hi = offsets
+    need(lo <= hi, "invalid collision window")
+    return list(range(entry["impact"] + lo, entry["impact"] + hi + 1))
+
+
 DEFAULT_SUBSET = location("subset")
 WALL_SCALE = np.array(PILOT["wall_scale"])
 W, H = PHYSICAL["size"]
@@ -164,7 +176,7 @@ def inspect_trial(subset_root, pool, pkl_path):
         reasons.append("invalid_wall_normal")
     # summary masks at t66
     masks = load_masks(video_path)
-    t66 = (impact + 66) if impact is not None else None
+    t66 = (impact + STATIC_OFFSET) if impact is not None else None
     tgt66 = centroid_from_masks(masks, t66, ti) if t66 is not None and t66 < nframes else None
     wall66 = centroid_from_masks(masks, t66, wi) if t66 is not None and t66 < nframes else None
     if tgt66 is None:
@@ -228,7 +240,9 @@ def inspect_trial(subset_root, pool, pkl_path):
             return None if z is None else z[0]
 
         entry["dir_post12"] = (
-            (cx(impact + 11) - cx(impact)) if cx(impact + 11) is not None and cx(impact) is not None else None
+            (cx(impact + WINDOWS["direction"]["post12"][1]) - cx(impact))
+            if cx(impact + WINDOWS["direction"]["post12"][1]) is not None and cx(impact) is not None
+            else None
         )
         a, b, c = cx(impact - 3), cx(impact - 8), cx(impact + 3) if impact + 3 < nframes else None
         h1 = None if a is None or b is None else a - b
@@ -386,8 +400,9 @@ def screen_direction_label(traj, min_abs=0.0):
 
 
 def span_label(traj, min_abs=0.0):
-    need(len(traj) >= 24, "span task needs 24 frames")
-    pts = [traj[i] for i in (0, 5, 18, 23)]
+    keys = PILOT["keyframes"]["span"]
+    need(len(traj) > max(keys), "missing span frames")
+    pts = [traj[i] for i in keys]
     need(all(p is not None for p in pts), "missing span key frame")
     d_first = abs(pts[1][0] - pts[0][0])
     d_last = abs(pts[3][0] - pts[2][0])
@@ -398,8 +413,9 @@ def span_label(traj, min_abs=0.0):
 
 
 def reversal_label(traj, min_abs=0.0):
-    need(len(traj) >= 12, "reversal task needs 12 frames")
-    pts = [traj[i] for i in (0, 5, 11)]
+    keys = PILOT["keyframes"]["reversal"]
+    need(len(traj) > max(keys), "missing reversal frames")
+    pts = [traj[i] for i in keys]
     need(all(p is not None for p in pts), "missing reversal key frame")
     d1 = pts[1][0] - pts[0][0]
     d2 = pts[2][0] - pts[1][0]
@@ -470,7 +486,7 @@ def ocp_schedule(cutoff, n=PILOT["ocp_frames"]):
     idx = np.rint(np.linspace(0, cutoff, n)).astype(int).tolist()
     need(
         len(idx) == n and len(set(idx)) == n and idx == sorted(idx) and idx[-1] == cutoff,
-        f"invalid 32-frame schedule for cutoff={cutoff}: {idx}",
+        f"invalid {n}-frame schedule for cutoff={cutoff}: {idx}",
     )
     return idx
 
@@ -583,7 +599,7 @@ def choose_pairs(
         ]
         rng.shuffle(pool_b)
         found = None
-        for b in pool_b[:60]:
+        for b in pool_b[: PILOT["pair_candidates"]]:
             if uses[a["trial_id"]] >= max_uses:
                 break
             va, vb = value_fn(a), value_fn(b)
@@ -791,7 +807,11 @@ def build_record(
 
 
 def candidates_curtain(rows, subset_root):
-    good = [e for e in rows if e["impact"] >= 8 and e["impact"] + 23 < e["cutoff"]]
+    good = [
+        e
+        for e in rows
+        if e["impact"] + WINDOWS["curtain"][0] >= 0 and e["impact"] + WINDOWS["curtain"][1] < e["cutoff"]
+    ]
     return good
 
 
@@ -810,20 +830,23 @@ def build_A_curtain(trials_by_split, plan, seed):
         for e in pick:
             _use_tids([e["trial_id"]], 2)
             tr = Trial(DEFAULT_SUBSET, e)
-            inds = list(range(e["impact"] - 8, e["impact"] + 24))
+            inds = collision_indices(e, WINDOWS["curtain"])
             traj = tr.traj(inds)
-            need(len(inds) == 32 and all(z is not None for z in traj), "curtain frames not visible")
+            need(
+                len(inds) == PILOT["ocp_frames"] and all(z is not None for z in traj),
+                "curtain frames not visible",
+            )
             for has_curtain in (False, True):
                 view = dict(
                     kind="video",
                     layout="video",
-                    window={"anchor": "first_wall_collision", "offsets": [-8, 23]},
+                    window={"anchor": "first_wall_collision", "offsets": WINDOWS["curtain"]},
                     indices=inds,
                     crop=None,
                     size=[W, H],
                     flip=None,
                     reverse=False,
-                    hide_slots=[0, 22] if has_curtain else None,
+                    hide_slots=[0, HIDE_END] if has_curtain else None,
                 )
                 answer = "YES" if has_curtain else "NO"
                 trace = (
@@ -835,7 +858,7 @@ def build_A_curtain(trials_by_split, plan, seed):
                     hide_slots=view["hide_slots"],
                     window=view["window"],
                     trial_impact=e["impact"],
-                    label_rule="gray curtain present iff early 22/32 slots replaced by gray",
+                    label_rule=f"gray curtain present iff early {HIDE_END}/{PILOT['ocp_frames']} slots replaced by gray",
                 )
                 idx += 1
                 out.append(
@@ -866,12 +889,12 @@ def build_A_wall_side(trials_by_split, plan, seed):
     for split in ("train", "dev"):
         for e in trials_by_split[split]:
             tr = Trial(DEFAULT_SUBSET, e)
-            f = e["impact"] + 66
+            f = e["impact"] + STATIC_OFFSET
             z = tr.wall_centroid(f)
             if z is None:
                 continue
             cx0 = z[0]
-            if abs(cx0 - W / 2) < 12:
+            if abs(cx0 - W / 2) < PILOT["wall_center_margin"]:
                 continue
             for flip in (False, True):
                 cx = (W - 1 - cx0) if flip else cx0
@@ -879,7 +902,7 @@ def build_A_wall_side(trials_by_split, plan, seed):
                 view = dict(
                     kind="image",
                     layout="image",
-                    window={"anchor": "first_wall_collision", "offsets": [66, 66]},
+                    window={"anchor": "first_wall_collision", "offsets": WINDOWS["static"]},
                     indices=[f],
                     crop=None,
                     size=[W, H],
@@ -940,7 +963,7 @@ def _build_static_pairs(trials_by_split, plan, seed, margin_min, margin_max, for
         for p in pairs:
             a, b = p["first"], p["second"]
             ta, tb = Trial(DEFAULT_SUBSET, a), Trial(DEFAULT_SUBSET, b)
-            fa, fb = a["impact"] + 66, b["impact"] + 66
+            fa, fb = a["impact"] + STATIC_OFFSET, b["impact"] + STATIC_OFFSET
             za, zb = ta.centroid(fa), tb.centroid(fb)
             need(za is not None and zb is not None, "static pair target missing")
             for order in ("AB", "BA"):
@@ -958,7 +981,7 @@ def _build_static_pairs(trials_by_split, plan, seed, margin_min, margin_max, for
                         view = dict(
                             kind="image",
                             layout="dual_image",
-                            window={"anchor": "first_wall_collision", "offsets": [66, 66]},
+                            window={"anchor": "first_wall_collision", "offsets": WINDOWS["static"]},
                             indices=[f],
                             crop=None,
                             size=[W, H],
@@ -1003,15 +1026,13 @@ def _build_static_pairs(trials_by_split, plan, seed, margin_min, margin_max, for
     return out
 
 
-def direction_candidates(trials_by_split, split, forced_flip=None, windows=("pre12", "post12")):
+def direction_candidates(trials_by_split, split, forced_flip=None, windows=tuple(WINDOWS["direction"])):
     cands = []
     for e in trials_by_split[split]:
         tr = Trial(DEFAULT_SUBSET, e)
         for wname in windows:
-            if wname == "pre12":
-                inds = list(range(e["impact"] - 12, e["impact"]))  # length 12
-            else:
-                inds = list(range(e["impact"], e["impact"] + 12))
+            offsets = WINDOWS["direction"][wname]
+            inds = collision_indices(e, offsets)
             if inds[0] < 0 or inds[-1] >= e["nframes"] or inds[-1] > e["cutoff"]:
                 continue
             traj = tr.traj(inds)
@@ -1029,7 +1050,7 @@ def direction_candidates(trials_by_split, split, forced_flip=None, windows=("pre
                     layout="video",
                     window={
                         "anchor": "first_wall_collision",
-                        "offsets": [-12, -1] if wname == "pre12" else [0, 11],
+                        "offsets": offsets,
                     },
                     indices=inds,
                     crop=crop,
@@ -1102,7 +1123,7 @@ def build_B_span(trials_by_split, plan, seed, forced_reverse=None):
         cands = []
         for e in trials_by_split[split]:
             tr = Trial(DEFAULT_SUBSET, e)
-            inds = list(range(e["impact"] - 12, e["impact"] + 12))
+            inds = collision_indices(e, WINDOWS["span"])
             if inds[0] < 0 or inds[-1] >= e["nframes"] or inds[-1] > e["cutoff"]:
                 continue
             traj = tr.traj(inds)
@@ -1117,7 +1138,7 @@ def build_B_span(trials_by_split, plan, seed, forced_reverse=None):
                 view = dict(
                     kind="video",
                     layout="video",
-                    window={"anchor": "first_wall_collision", "offsets": [-12, 11]},
+                    window={"anchor": "first_wall_collision", "offsets": WINDOWS["span"]},
                     indices=inds,
                     crop=crop,
                     size=[W, H],
@@ -1182,7 +1203,7 @@ def build_B_reversal(trials_by_split, plan, seed, forced_flip=None):
         cands = []
         for e in trials_by_split[split]:
             tr = Trial(DEFAULT_SUBSET, e)
-            inds = list(range(e["impact"] - 8, e["impact"] + 4))
+            inds = collision_indices(e, WINDOWS["collision"])
             if inds[0] < 0 or inds[-1] >= e["nframes"] or inds[-1] > e["cutoff"]:
                 continue
             traj = tr.traj(inds)
@@ -1203,7 +1224,7 @@ def build_B_reversal(trials_by_split, plan, seed, forced_flip=None):
                 view = dict(
                     kind="video",
                     layout="video",
-                    window={"anchor": "first_wall_collision", "offsets": [-8, 3]},
+                    window={"anchor": "first_wall_collision", "offsets": WINDOWS["collision"]},
                     indices=inds,
                     crop=crop,
                     size=[W, H],
@@ -1262,11 +1283,9 @@ def build_B_next_distance(trials_by_split, plan, seed):
     for split in ("train", "dev"):
         for e in trials_by_split[split]:
             tr = Trial(DEFAULT_SUBSET, e)
-            for wname, (lo, hi, k) in (
-                ("post12", (0, 11, e["impact"] + 11)),
-                ("pre12early", (-13, -2, e["impact"] - 2)),
-            ):
-                inds = list(range(e["impact"] + lo, e["impact"] + hi + 1))
+            for wname, (lo, hi) in WINDOWS["forecast"].items():
+                inds = collision_indices(e, (lo, hi))
+                k = inds[-1]
                 if (
                     inds[0] < 0
                     or inds[-1] >= e["nframes"]
@@ -1346,24 +1365,18 @@ def build_pair_clips(trials_by_split, plan, seed, task_kind):
         need(n % 2 == 0, "pair tasks need even counts")
         n_pairs = n // 2
         rows = trials_by_split[split]
-        if task_kind == "elasticity":
 
-            def value(e):
-                return e["elastic"]
+        def value(entry):
+            return entry["elastic" if task_kind == "elasticity" else "d66"]
 
-            def agree(x, y, vx, vy):
-                return x["ratio"] is not None and y["ratio"] is not None and (y["ratio"] - x["ratio"]) >= 0.10
+        def agree(x, y, _vx, _vy):
+            return (
+                x["ratio"] is not None
+                and y["ratio"] is not None
+                and y["ratio"] - x["ratio"] >= PILOT["min_ratio_difference"]
+            )
 
-            margin_min, margin_max = 0.18, None
-        else:
-
-            def value(e):
-                return e["d66"]
-
-            def agree(x, y, vx, vy):
-                return x["ratio"] is not None and y["ratio"] is not None and (y["ratio"] - x["ratio"]) >= 0.10
-
-            margin_min, margin_max = 0.30, None
+        margin_min, margin_max = PILOT["motion_margins"][task_kind], None
         pairs = choose_pairs(
             rows,
             n_pairs,
@@ -1380,8 +1393,8 @@ def build_pair_clips(trials_by_split, plan, seed, task_kind):
         for p in pairs:
             low, high = p["first"], p["second"]
             tl, th = Trial(DEFAULT_SUBSET, low), Trial(DEFAULT_SUBSET, high)
-            inds_l = list(range(low["impact"] - 8, low["impact"] + 4))
-            inds_h = list(range(high["impact"] - 8, high["impact"] + 4))
+            inds_l = collision_indices(low, WINDOWS["collision"])
+            inds_h = collision_indices(high, WINDOWS["collision"])
             need(
                 all(t.centroid(f) is not None for t, inds in ((tl, inds_l), (th, inds_h)) for f in inds),
                 "pair clip target not visible",
@@ -1434,7 +1447,7 @@ def build_pair_clips(trials_by_split, plan, seed, task_kind):
                     v = dict(
                         kind="video",
                         layout="dual_video",
-                        window={"anchor": "first_wall_collision", "offsets": [-8, 3]},
+                        window={"anchor": "first_wall_collision", "offsets": WINDOWS["collision"]},
                         indices=inds,
                         crop=None,
                         size=[W, H],
@@ -1502,7 +1515,7 @@ def build_C_ocp(trials_by_split, plan, seed):
                     size=[W, H],
                     flip=None,
                     reverse=False,
-                    hide_slots=[0, 22] if arm == "B3" else None,
+                    hide_slots=[0, HIDE_END] if arm == "B3" else None,
                 )
                 trace = ocp_trace(answer)
                 ev = dict(
@@ -1511,7 +1524,7 @@ def build_C_ocp(trials_by_split, plan, seed):
                     cutoff=e["cutoff"],
                     reset=e["reset"],
                     impact=e["impact"],
-                    schedule_rule="round(linspace(0, cutoff, 32))",
+                    schedule_rule=f"round(linspace(0, cutoff, {PILOT['ocp_frames']}))",
                     hide_slots=view["hide_slots"],
                 )
                 cands.append(dict(answer=answer, flip=False, trial=e, tr=tr, view=view, trace=trace, ev=ev))
@@ -1557,11 +1570,11 @@ def build_E_replay(trials_by_split, plan, seed):
         for e in pick:
             _use_tids([e["trial_id"]], 1)
             tr = Trial(DEFAULT_SUBSET, e)
-            f = e["impact"] + 66
+            f = e["impact"] + STATIC_OFFSET
             view = dict(
                 kind="image",
                 layout="image",
-                window={"anchor": "first_wall_collision", "offsets": [66, 66]},
+                window={"anchor": "first_wall_collision", "offsets": WINDOWS["static"]},
                 indices=[f],
                 crop=None,
                 size=[W, H],
@@ -1610,11 +1623,11 @@ def build_E_replay(trials_by_split, plan, seed):
         for e, asked, answer in chosen:
             _use_tids([e["trial_id"]], 1)
             tr = Trial(DEFAULT_SUBSET, e)
-            f = e["impact"] + 66
+            f = e["impact"] + STATIC_OFFSET
             view = dict(
                 kind="image",
                 layout="image",
-                window={"anchor": "first_wall_collision", "offsets": [66, 66]},
+                window={"anchor": "first_wall_collision", "offsets": WINDOWS["static"]},
                 indices=[f],
                 crop=None,
                 size=[W, H],
@@ -1717,7 +1730,7 @@ def _build_D_reverse_span(trials_by_split, plan, seed):
         cands = []
         for e in trials_by_split[split]:
             tr = Trial(DEFAULT_SUBSET, e)
-            inds = list(range(e["impact"] - 12, e["impact"] + 12))
+            inds = collision_indices(e, WINDOWS["span"])
             if inds[0] < 0 or inds[-1] >= e["nframes"] or inds[-1] > e["cutoff"]:
                 continue
             traj = tr.traj(inds)
@@ -1732,7 +1745,7 @@ def _build_D_reverse_span(trials_by_split, plan, seed):
                 view = dict(
                     kind="video",
                     layout="video",
-                    window={"anchor": "first_wall_collision", "offsets": [-12, 11]},
+                    window={"anchor": "first_wall_collision", "offsets": WINDOWS["span"]},
                     indices=inds,
                     crop=crop,
                     size=[W, H],
