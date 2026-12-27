@@ -72,3 +72,25 @@ python -m walllab compare --run "$D/pathway_confirmation"
 各模型逐场景保存 JSON 与特征数组。相同代码、设备环境、计划和模型可以跳过已完成的场景。回放在三个模型全部完成后运行，分别报告 diagnostic 和 confirmation 的场景配对区间。第 4、16、30 层替换使用早段全部视觉位置。第 16 层按早段视觉键到晚段视觉、问题正文、答案前位置三条路径独立阻断。随机对照在每个查询行、每 512 个因果 token 距离范围内匹配边数，保留对角线，并记录重合比例。距离按序列位置计算，不能解释为物理时间完全一致。
 
 直接读出比较 YES 和 NO，两个前缀条件分别附加 `ANSWER:` 和 `Answer:`，后接带前导空格的答案词。前缀同时改变词元形式和上下文，不能把差异仅归于大小写。二选一平分计半分，四格全对指标要求每格严格正确。前缀条件不代表模型自主生成格式。
+
+## 全局阈值与自由生成
+
+在 WallLab 目录运行。开发数据依赖已归档的 mechanism_controlled 结果。独立场景由实验目录中的 simulate.py 生成，使用既有 PyBullet 依赖。对已有数据回放时只需要最后一行命令及完整结果目录。
+
+```bash
+C=configs/experiments/decision_calibration.yaml
+D=../outputs
+python -m walllab plan --config "$C" --out "$D"
+# 首次准备时在安装 PyBullet 的环境中运行，保留已有独立场景时跳过
+PYTHONPATH=. python "$D/calibration_scenes/simulate.py"
+python -m walllab preflight --config "$C" --out "$D"
+for model in base v4e1 v5; do
+  python -m walllab run --config "$C" --out "$D" --only-model "$model" || exit 1
+done
+python -m walllab compare --run "$D/decision_calibration"
+python -m walllab replay --run "$D/decision_calibration"
+```
+
+每个检查点仅用 12 个开发场景的 48 条 M_mid 记录拟合一个阈值。候选包括零、相邻不同分差的中点以及两端外侧。最大化准确率，平局时优先绝对值最小者，其次取较小者。锁定阈值、开发输入、模型权重、配置摘要后，在新场景的两种垫位和两种视图共用。原始和校准读出均比较 YES 减 NO 的首词元分差，等于阈值计半分，另列平局固定选 YES 或 NO 的结果。自由生成沿用原题，不添加答案前缀或限制候选，贪心解码最多 16 个新词元，去除外围空白和大小写差异后只接受 YES 或 NO，无效答案计错。四格全对必须全部严格答对。
+
+比较时逐场景校验四格、跨模型输入和 B3 同垫位两次生成的一致性。区间按场景成组重采样。单侧检验将同一场景四格标签一起翻转，在场景得分关于 50% 对称的假设下计算精确尾概率，自由生成出现无效答案时保守地不拒绝零假设。三个模型的 M_mid 校准和自由生成共六项使用 Holm 校正。原始分数和 B3 仅作参照。

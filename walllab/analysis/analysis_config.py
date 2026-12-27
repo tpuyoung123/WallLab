@@ -25,7 +25,7 @@ def validate(c):
     fields(
         c,
         "run_id models dataset smoke hidden_states linear_probe activation_patching attention_knockout statistics",
-        "followup",
+        "followup calibration",
     )
     need(re.fullmatch(r"[\w-]+", c["run_id"]) and type(c["smoke"]) is bool, "invalid run settings")
     dataset = DATASET
@@ -61,6 +61,10 @@ def validate(c):
         and all(a[k] == ANALYSIS["patch"][k] for k in ("region", "bidirectional", "controls")),
         "invalid patch contract",
     )
+    if "calibration" in c:
+        from walllab.analysis import calibration
+
+        calibration.validate(c)
     if "followup" in c:
         spec = c["followup"]
         fields(
@@ -117,6 +121,13 @@ def execute(c, command, d, supplied, only_model=None):
     import walllab.analysis.trace as trace
     from walllab.analysis.counterfactual import audit
 
+    if "calibration" in c:
+        from walllab.analysis import calibration
+
+        need(not supplied, "use the frozen calibration plan")
+        if command in ("plan", "preflight"):
+            return calibration.prepare(c, d, command)
+        return calibration.run(c, d, only_model)
     if "followup" in c:
         from walllab.analysis import confirmation
 
