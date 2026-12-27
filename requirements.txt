@@ -10,3 +10,4 @@ torchvision
 Pillow
 peft>=0.17
 pytest>=8
+scikit-learn>=1.6

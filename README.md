@@ -65,3 +65,20 @@ python -m walllab.train train --config "$train_cfg" --out "$root/wall_stage2_mid
 [开发集选点](../outputs/wall_v5_transfer/score.py) 和 [迁移流程](../outputs/wall_v5_transfer/pipeline.sh) 使用冻结的 V5 路径，尚未自动接收任意新训练目录。选点只用开发集，按任务、视图、垫位和接触标签等权，平分取早轮。迁移集禁止参与选点。
 
 在已恢复本项目历史产物的工作区运行 `python -m walllab.doctor --workspace`。该命令核对 V5 数据摘要、日志步数、数值有限性、两轮开发集 ID 与标签、已记录的选点分数和所选适配器哈希，重放 Wall45、readout、原始协议并比对指标。它跳过基座权重逐文件哈希和全量 token 估算，也不重新拟合或生成开发集预测。
+
+## 隐藏状态探测与 Activation Patching
+
+在根目录设置 `PYTHONPATH=WallLab`。audit 只用 CPU，依赖本地 Qwen3-VL 处理器、V5 迁移视频以及 outputs/{training_v5,wall_dynamics_v8} 下的 scenes.json 和 media。run 前选择一张空闲 GPU，输出目录须尚未创建。replay 只读取保存的数组和 JSON。
+
+```bash
+d=outputs/trace_check
+python -m walllab.trace audit --out "$d/plan.json"
+python -m walllab.trace run --plan "$d/plan.json" --out "$d/v5" \
+  --model v5 --layers 4 16 30 --patch-layers 16 --smoke
+python -m walllab.trace replay --run "$d/v5"
+```
+
+- 模型名为 base、v4e1、v5，每个模型用独立目录。层号从 0 开始。省略 --patch-layers 只采集探测特征。指定的替换层必须包含在 --layers 中。
+- --smoke 按固定次序取 4 个训练、2 个开发、2 个测试场景。移除该参数会使用全部 48/12/16 个场景，包含已看过的验收场景。若根据小样本调参，应另行冻结未查看的确认集。
+- run.json 保存计划、代码和模型的摘要，samples.json 对应 features.npy 的样本轴，另外三轴依次为层、区域和隐藏维度。effects.json 保存双向干预和对照分数。replay 校验 hashes.json 后重新拟合固定超参数的线性探测器，重算场景配对效应并写 report.json。原始逐 token 激活只在单个场景内临时保留，修改替换位置需重新前向。
+- [实验契约](../docs/WALLLAB_MECHANISMS.md) 说明输入筛选、因果方向、标签和对照的含义。本接口不修改模型权重。
