@@ -53,3 +53,22 @@ B3 保留相同时间戳并抹去前 24 帧，固定垫位的两端输入完全�
 - knockout_minus_random 为随机阻断减目标阻断的分差，真实答案为 NO 时反号。两种阻断使用相同数学后端。重合比例越高，两种掩码的可区分度越低。
 - logit_accuracy_half_ties 依据答案前位置 YES、NO 两个原始分数，平分计 0.5。与真实生成、格式解析或完整原始视频正确率不可混用。
 - B3 对照下强弱反弹对应相同输入，双向早段替换必须精确为零。阻断全部视频仍可能影响可见的晚段，因此 B3 的单样本阻断不要求为零。
+
+## 独立场景确认
+
+[受控复核配置](../configs/experiments/pathway_confirmation.yaml) 固定既有测试场景用于诊断，另外引入一份独立场景清单。预检从历史计划核对拟合、开发和测试场景，拒绝重复的场景参数、视频、早段或晚段像素摘要。新场景的物理标签同时检查解析落点和高时间分辨率仿真。运行依赖已有场景文件和原始模型回执。
+
+```bash
+C=configs/experiments/pathway_confirmation.yaml
+D=../outputs
+python -m walllab preflight --config "$C" --out "$D"
+# 分别在不同空闲卡执行，或在一张卡上顺序执行
+for model in base v4e1 v5; do
+  CUDA_VISIBLE_DEVICES=0 python -m walllab run --config "$C" --out "$D" --only-model "$model" || exit 1
+done
+python -m walllab compare --run "$D/pathway_confirmation"
+```
+
+各模型逐场景保存 JSON 与特征数组。相同代码、设备环境、计划和模型可以跳过已完成的场景。回放在三个模型全部完成后运行，分别报告 diagnostic 和 confirmation 的场景配对区间。第 4、16、30 层替换使用早段全部视觉位置。第 16 层按早段视觉键到晚段视觉、问题正文、答案前位置三条路径独立阻断。随机对照在每个查询行、每 512 个因果 token 距离范围内匹配边数，保留对角线，并记录重合比例。距离按序列位置计算，不能解释为物理时间完全一致。
+
+直接读出比较 YES 和 NO，两个前缀条件分别附加 `ANSWER:` 和 `Answer:`，后接带前导空格的答案词。前缀同时改变词元形式和上下文，不能把差异仅归于大小写。二选一平分计半分，四格全对指标要求每格严格正确。前缀条件不代表模型自主生成格式。

@@ -86,6 +86,10 @@ def replay_analysis(d):
         replay(d)
         return
     cfg = read(d / "config.resolved.json")
+    if "followup" in cfg:
+        from walllab.analysis.pathway_report import compare
+
+        return compare(d)
     plan_hash = digest(read(d / "plan.json"))
     for name in cfg["models"]:
         meta = read(d / name / "run.json")
@@ -101,7 +105,10 @@ def replay_analysis(d):
 def execute(args, evaluator, replay_eval):
     cmd = args.command
     if cmd == "compare":
-        from walllab.analysis.comparison import compare
+        if "followup" in read(args.run / "config.resolved.json"):
+            from walllab.analysis.pathway_report import compare
+        else:
+            from walllab.analysis.comparison import compare
 
         return compare(args.run.resolve())
     if cmd == "doctor":
