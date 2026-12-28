@@ -66,8 +66,41 @@ def expand(value, parent, stack, root):
     return data
 
 
-def resolve(path):
+def experiment_path(path):
+    """Resolve old CLI paths only inside the packaged experiment directory."""
     path = Path(path).resolve()
+    entries = (ROOT / "experiments").resolve()
+    if path.parent != entries or path.exists():
+        return path
+    aliases = load_yaml(ROOT / "runtime/entry_aliases.yaml")
+    manifest = read(ROOT / "migration.json")
+    matches = [ROOT / item["entry"] for old, item in manifest.items() if Path(old).name == path.name]
+    if path.name in aliases:
+        matches.append(entries / aliases[path.name])
+    if not matches:
+        return path
+    need(len(matches) == 1, "ambiguous legacy entry")
+    target = matches[0].resolve()
+    need(target.parent == entries and target.suffix == ".yaml", "invalid legacy entry")
+    return target
+
+
+def model_key(models, name):
+    """Allow model file stems on the CLI while retaining archived result keys."""
+    if name is None or name in models:
+        return name
+    files = [p for p in (ROOT / "models").glob("*.yaml") if p.stem == name]
+    need(len(files) == 1, f"unknown model: {name}")
+    path = files[0].resolve()
+    need(path.is_relative_to(ROOT.resolve()), "outside config tree")
+    config = expand(load_yaml(path), path.parent, (path,), ROOT.resolve())
+    keys = [key for key, value in models.items() if value == config]
+    need(len(keys) == 1, f"model missing or ambiguous in this experiment: {name}")
+    return keys[0]
+
+
+def resolve(path):
+    path = experiment_path(path)
     raw = load_yaml(path)
     need(isinstance(raw, dict), "expected YAML mapping")
     if raw.get("schema") == SCHEMA:

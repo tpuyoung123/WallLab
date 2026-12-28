@@ -1,0 +1,166 @@
+schema: walllab/v1
+kind: evaluation
+config:
+  version: 3
+  run_id: wall_layer_roi_controls_probe9_think4096_20261221
+  dataset:
+    $ref: ../datasets/thinking_direction_span_polarity.yaml
+  models:
+    think4:
+      $ref: ../models/qwen3_vl_4b_thinking_10g.yaml
+  sampling:
+    $ref: ../sampling/thinking_crop_controls.yaml
+  views:
+    full_post:
+      window: post_firstlast
+      layout: dual_image
+      source: within_clip
+      member: 1
+      crop: null
+      size:
+      - 256
+      - 256
+      labels:
+      - 'Image A: '
+      - ' Image B: '
+      separator: ' '
+    full_pre:
+      window: pre_firstlast
+      layout: dual_image
+      source: within_clip
+      member: 1
+      crop: null
+      size:
+      - 256
+      - 256
+      labels:
+      - 'Image A: '
+      - ' Image B: '
+      separator: ' '
+    roi0_post:
+      window: post_firstlast
+      layout: dual_image
+      source: within_clip
+      member: 0
+      crop: &id001
+      - 110
+      - 0
+      - 230
+      - 120
+      size:
+      - 256
+      - 256
+      labels:
+      - 'Image A: '
+      - ' Image B: '
+      separator: ' '
+    roi0_pre:
+      window: pre_firstlast
+      layout: dual_image
+      source: within_clip
+      member: 0
+      crop: *id001
+      size:
+      - 256
+      - 256
+      labels:
+      - 'Image A: '
+      - ' Image B: '
+      separator: ' '
+    gray_post:
+      window: post_firstlast
+      layout: dual_image
+      source: within_clip
+      member: 1
+      crop: *id001
+      size:
+      - 256
+      - 256
+      labels:
+      - 'Image A: '
+      - ' Image B: '
+      separator: ' '
+      hide_slots:
+      - 0
+      - 2
+  tasks:
+    static_distance:
+      measure: wall_normal_distance
+      at: last_visible
+      compare: second_vs_first
+      mode: observed
+  prompts:
+    $ref: ../prompts/thinking_crop_controls.yaml
+  answers:
+    $ref: ../answers/thinking_crop_controls.yaml
+  defaults:
+    models:
+    - think4
+    orders:
+    - AB
+    relations:
+    - gt
+    answers:
+    - yesno
+    interpolation: bicubic
+  groups:
+  - task: static_distance
+    views:
+    - full_post
+    templates:
+    - pair_distance_sep
+    orders:
+    - AB
+    relations:
+    - gt
+    answers:
+    - yesno
+  - task: static_distance
+    views:
+    - full_pre
+    templates:
+    - pair_distance_sep
+    orders:
+    - AB
+    relations:
+    - gt
+    answers:
+    - yesno
+  - task: static_distance
+    views:
+    - roi0_post
+    templates:
+    - pair_distance_sep
+    orders:
+    - AB
+    relations:
+    - gt
+    answers:
+    - yesno
+  - task: static_distance
+    views:
+    - roi0_pre
+    templates:
+    - pair_distance_sep
+    orders:
+    - AB
+    relations:
+    - gt
+    answers:
+    - yesno
+  - task: static_distance
+    views:
+    - gray_post
+    templates:
+    - pair_distance_sep
+    orders:
+    - AB
+    relations:
+    - gt
+    answers:
+    - yesno
+  statistics:
+    $ref: ../statistics/distance_holdout26_choose_controls.yaml
+  reuse:
+    sources: []
+    on_miss: infer

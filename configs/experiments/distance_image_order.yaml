@@ -1,0 +1,132 @@
+schema: walllab/v1
+kind: evaluation
+config:
+  version: 3
+  run_id: wall_c1_ab_20261215_02
+  dataset:
+    $ref: ../datasets/distance_image_order.yaml
+  models:
+    q4:
+      $ref: ../models/qwen3_vl_4b_instruct.yaml
+  sampling:
+    $ref: ../sampling/distance_image_order.yaml
+  views:
+    images_t21:
+      window: t21
+      layout: dual_image
+      crop: null
+      size:
+      - 256
+      - 256
+    images_t66:
+      window: t66
+      layout: dual_image
+      crop: null
+      size:
+      - 256
+      - 256
+    ab_t21:
+      window: t21
+      layout: dual_image
+      crop: null
+      size:
+      - 256
+      - 256
+      labels:
+      - 'Image A: '
+      - ' Image B: '
+    ab_t66:
+      window: t66
+      layout: dual_image
+      crop: null
+      size:
+      - 256
+      - 256
+      labels:
+      - 'Image A: '
+      - ' Image B: '
+    ba_t21:
+      window: t21
+      layout: dual_image
+      crop: null
+      size:
+      - 256
+      - 256
+      labels:
+      - 'Image B: '
+      - ' Image A: '
+    ba_t66:
+      window: t66
+      layout: dual_image
+      crop: null
+      size:
+      - 256
+      - 256
+      labels:
+      - 'Image B: '
+      - ' Image A: '
+  tasks:
+    current:
+      measure: wall_normal_distance
+      at: last_visible
+      compare: second_vs_first
+      mode: observed
+  prompts:
+    $ref: ../prompts/distance_image_order.yaml
+  answers:
+    $ref: ../answers/distance_image_order.yaml
+  defaults:
+    models:
+    - q4
+    orders:
+    - AB
+    - BA
+    relations:
+    - gt
+    - lt
+    answers:
+    - binary
+    interpolation: bicubic
+  groups:
+  - task: current
+    templates:
+    - yes_no
+    views:
+    - images_t21
+    - images_t66
+    answers:
+    - binary
+  - task: current
+    templates:
+    - coded
+    views:
+    - images_t21
+    - images_t66
+    answers:
+    - yes_a
+  - task: current
+    templates:
+    - direct
+    - object
+    - select
+    views:
+    - ab_t21
+    - ab_t66
+    answers:
+    - first_a
+  - task: current
+    templates:
+    - direct
+    - object
+    - select
+    views:
+    - ba_t21
+    - ba_t66
+    answers:
+    - first_b
+  statistics:
+    $ref: ../statistics/distance_image_order.yaml
+  reuse:
+    sources:
+    - ../test_results/wall_eval_yaml/wall_c1_ab_20261215_01
+    on_miss: infer

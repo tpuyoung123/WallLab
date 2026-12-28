@@ -1,0 +1,43 @@
+schema: walllab/v1
+kind: evaluation
+config:
+  version: 3
+  protocol: wall_layers_v6
+  run_id: wall_split81_wall_adapt
+  dataset:
+    $ref: ../datasets/distance_sampling_windows.yaml
+  models:
+    qwen3_4b_instruct:
+      $ref: ../models/contact_diagnostic_epoch1.yaml
+  sampling:
+    $ref: ../sampling/grid_vs_video.yaml
+  hide_from:
+    B0: null
+    M_mid: 16
+    B3: 0
+  assistance:
+    arms:
+    - Decide
+    - DecideR
+    inputs:
+    - Read
+    fields:
+    - - NEAR
+      - NEAR
+    - - NEAR
+      - FAR
+    - - FAR
+      - NEAR
+    - - FAR
+      - FAR
+    - - OCCLUDED
+      - NEAR
+    - - OCCLUDED
+      - FAR
+  prompts:
+    $ref: ../prompts/wall45_read_then_decide.yaml
+  answers:
+    $ref: ../answers/transfer_read_then_decide.yaml
+  statistics:
+    $ref: ../statistics/grid_vs_video.yaml
+  pool: wall

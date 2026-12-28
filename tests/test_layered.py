@@ -9,7 +9,7 @@ import yaml
 import walllab.config.core as core
 from walllab import cli
 from walllab.analysis.linear_probe import summarize
-from walllab.config.config_tree import ROOT, expand, resolve, verify_migration
+from walllab.config.config_tree import ROOT, expand, model_key, resolve, verify_migration
 
 E = ROOT / "experiments"
 
@@ -71,7 +71,7 @@ def test_analysis_config_rejects_bad_settings(tmp_path):
 def test_cli_training_path_equivalence(tmp_path, monkeypatch):
     import walllab.training.train as train
 
-    cfg = E / "wall_stage2_mid_v5_instruct_lora.yaml"
+    cfg = E / "train_paired_multitask.yaml"
     seen = []
 
     def capture(c, out, **kwargs):
@@ -79,7 +79,7 @@ def test_cli_training_path_equivalence(tmp_path, monkeypatch):
         return dict(run_id=c["run_id"], status="stub")
 
     monkeypatch.setattr(train, "train", capture)
-    for f in (cfg, ROOT / "train" / cfg.name):
+    for f in (cfg, ROOT / "train/wall_stage2_mid_v5_instruct_lora.yaml"):
         cli.execute(SimpleNamespace(config=f, out=tmp_path, command="run"), None, None)
     assert seen[0] == seen[1]
     assert seen[0][1] == tmp_path / "wall_stage2_mid_v5_instruct_lora"
@@ -148,3 +148,32 @@ def test_analysis_replay_requires_matching_plan(tmp_path):
     )
     with pytest.raises(ValueError, match="snapshot drift"):
         cli.replay_analysis(tmp_path)
+
+
+def test_semantic_entries_keep_archive_compatibility(tmp_path):
+    for old, new in [
+        ("wall_stage2_mid_v5_instruct_lora", "train_paired_multitask"),
+        ("wall_v5_transfer_Wall45", "wall45_autonomous_vs_structured"),
+        ("select_v5", "select_paired_multitask"),
+        ("wall_layers_v6_physical", "task_decomposition_physics"),
+    ]:
+        assert resolve(E / f"{old}.yaml") == resolve(E / f"{new}.yaml")
+    with pytest.raises(FileNotFoundError):
+        resolve(tmp_path / "select_v5.yaml")
+
+
+def test_semantic_model_selection():
+    _, cfg = resolve(E / "factor_composition.yaml")
+    models = cfg["models"]
+    for name, expected in [
+        ("contact_diagnostic_epoch1", "v4e1"),
+        ("paired_multitask_epoch2", "v5"),
+        ("qwen3_vl_4b_instruct", "base"),
+    ]:
+        assert model_key(models, name) == model_key(models, expected) == expected
+    with pytest.raises(ValueError):
+        model_key(models, "thinking_pilot_epoch1")
+    with pytest.raises(ValueError):
+        model_key(models, "../models/paired_multitask_epoch2")
+    with pytest.raises(ValueError):
+        model_key(dict(models, duplicate=models["v5"]), "paired_multitask_epoch2")

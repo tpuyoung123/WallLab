@@ -4,7 +4,7 @@ config:
   version: 3
   run_id: wall_side512_20261215_01
   dataset:
-    $ref: ../datasets/wall_c1_ab.yaml
+    $ref: ../datasets/distance_image_order.yaml
   models:
     q4:
       $ref: ../models/qwen3_vl_4b_instruct.yaml

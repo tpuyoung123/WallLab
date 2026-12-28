@@ -4,7 +4,7 @@ config:
   version: 3
   run_id: wall_last_stills_20261215_02
   dataset:
-    $ref: ../datasets/wall_c1_ab.yaml
+    $ref: ../datasets/distance_image_order.yaml
   models:
     q4:
       $ref: ../models/qwen3_vl_4b_instruct.yaml
@@ -68,7 +68,7 @@ config:
   prompts:
     $ref: ../prompts/wall_last_stills.yaml
   answers:
-    $ref: ../answers/wall_c1_roi_20261220.yaml
+    $ref: ../answers/distance_roi.yaml
   defaults:
     models:
     - q4

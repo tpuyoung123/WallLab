@@ -1,0 +1,34 @@
+schema: walllab/v1
+kind: evaluation
+config:
+  version: 3
+  protocol: wall_layers_v6
+  run_id: wall_distance_3_base
+  dataset:
+    $ref: ../datasets/distance_sampling_windows.yaml
+  models:
+    qwen3_4b_instruct:
+      $ref: ../models/qwen3_vl_4b_instruct.yaml
+  sampling:
+    $ref: ../sampling/distance_sampling_windows.yaml
+  prompts:
+    $ref: ../prompts/distance_sampling_windows.yaml
+  answers:
+    $ref: ../answers/distance_sampling_windows.yaml
+  assistance:
+    arms:
+      A:
+      - model
+      - model
+      B:
+      - sim
+      - model
+      C:
+      - model
+      - sim
+      D:
+      - sim
+      - sim
+    threshold_m: 1.7
+  statistics:
+    $ref: ../statistics/distance_sampling_windows.yaml

@@ -4,7 +4,7 @@ config:
   run_id: mechanism_smoke
   models:
     v5:
-      $ref: ../models/v5_epoch2.yaml
+      $ref: ../models/paired_multitask_epoch2.yaml
   dataset:
     $ref: ../datasets/counterfactual76.yaml
   smoke: true

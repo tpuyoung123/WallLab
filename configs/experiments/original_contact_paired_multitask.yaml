@@ -1,0 +1,83 @@
+schema: walllab/v1
+kind: evaluation
+config:
+  version: 3
+  run_id: wall_v5_original
+  dataset:
+    $ref: ../datasets/original_contact.yaml
+  models:
+    v5e2:
+      $ref: ../models/paired_multitask_epoch2.yaml
+  sampling:
+    $ref: ../sampling/original_contact.yaml
+  views:
+    B0:
+      window: original
+      layout: video
+      source: each
+      crop: null
+      size:
+      - 256
+      - 256
+      labels:
+      - ''
+      separator: ''
+    B3:
+      window: original
+      layout: video
+      source: each
+      crop: null
+      size: &id001
+      - 256
+      - 256
+      labels: &id002
+      - ''
+      separator: ''
+      hide_slots:
+      - 0
+      - 22
+    M_mid:
+      window: original
+      layout: video
+      source: each
+      crop: null
+      size: *id001
+      labels: *id002
+      separator: ''
+      hide_slots:
+      - 12
+      - 22
+  tasks:
+    contact:
+      measure: contact
+      at: last_visible
+      compare: threshold
+      threshold: 0.5
+      mode: observed
+  prompts:
+    $ref: ../prompts/wall_smoke.yaml
+  answers:
+    $ref: ../answers/original_contact_paired_multitask.yaml
+  defaults:
+    models:
+    - v5e2
+    orders:
+    - AB
+    relations:
+    - gt
+    answers:
+    - binary
+    interpolation: bicubic
+  groups:
+  - task: contact
+    templates:
+    - original
+    views:
+    - B0
+    - M_mid
+    - B3
+  statistics:
+    $ref: ../statistics/original_contact_paired_multitask.yaml
+  reuse:
+    sources: []
+    on_miss: infer

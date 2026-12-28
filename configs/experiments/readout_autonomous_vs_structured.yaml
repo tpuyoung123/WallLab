@@ -1,0 +1,31 @@
+schema: walllab/v1
+kind: evaluation
+config:
+  version: 3
+  protocol: wall_layers_v6
+  run_id: wall_v5_transfer_readout
+  pool: readout
+  dataset:
+    $ref: ../datasets/readout_autonomous_vs_structured.yaml
+  models:
+    base:
+      $ref: ../models/qwen3_vl_4b_instruct.yaml
+    v4e1:
+      $ref: ../models/contact_diagnostic_epoch1.yaml
+    v5:
+      $ref: ../models/paired_multitask_epoch2.yaml
+  hide_from:
+    B0: null
+    M_mid: 16
+    B3: 0
+  prompts:
+    $ref: ../prompts/wall45_autonomous_vs_structured.yaml
+  assistance:
+    arms:
+    - autonomous
+    - qualitative
+    inputs: video only
+  answers:
+    $ref: ../answers/wall45_autonomous_vs_structured.yaml
+  statistics:
+    $ref: ../statistics/wall45_autonomous_vs_structured.yaml

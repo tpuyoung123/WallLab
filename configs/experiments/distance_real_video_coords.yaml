@@ -1,0 +1,67 @@
+schema: walllab/v1
+kind: evaluation
+config:
+  version: 3
+  run_id: wall_real_c1_video_coords_instruct_20261222
+  dataset:
+    $ref: ../datasets/distance_image_order.yaml
+  models:
+    q4:
+      $ref: ../models/qwen3_vl_4b_instruct.yaml
+  sampling:
+    $ref: ../sampling/distance_real_video_choose.yaml
+  views:
+    vid_t21:
+      window: t21_local
+      layout: dual_video
+      crop: null
+      size:
+      - 256
+      - 256
+      labels:
+      - 'Clip A: '
+      - ' Clip B: '
+    vid_t66:
+      window: t66_local
+      layout: dual_video
+      crop: null
+      size:
+      - 256
+      - 256
+      labels:
+      - 'Clip A: '
+      - ' Clip B: '
+  tasks:
+    current:
+      measure: wall_normal_distance
+      at: last_visible
+      compare: second_vs_first
+      mode: observed
+  prompts:
+    $ref: ../prompts/distance_real_video_coords.yaml
+  answers:
+    $ref: ../answers/distance_real_coords.yaml
+  defaults:
+    models:
+    - q4
+    orders:
+    - AB
+    - BA
+    relations:
+    - gt
+    - lt
+    answers:
+    - yesno
+    interpolation: bicubic
+  groups:
+  - task: current
+    templates:
+    - coords_video
+    views:
+    - vid_t21
+    - vid_t66
+  statistics:
+    $ref: ../statistics/distance_holdout26_choose_controls.yaml
+  reuse:
+    sources: []
+    on_miss: infer

@@ -7,7 +7,7 @@ from pathlib import Path
 
 import yaml
 
-from walllab.config.config_tree import resolve, verify_migration
+from walllab.config.config_tree import model_key, resolve, verify_migration
 from walllab.config.core import digest, need, read, write
 from walllab.config.settings import SETTINGS, location, record_runtime
 
@@ -22,7 +22,7 @@ def parse():
         if name in ("plan", "preflight", "run"):
             p.add_argument("--plan", type=Path, help="existing audited analysis plan")
         if name == "run":
-            p.add_argument("--only-model", help="run one model of a planned analysis")
+            p.add_argument("--only-model", help="model config filename without .yaml, or archived model key")
             p.add_argument("--resume", action="store_true", help="evaluation only")
         if name == "preflight":
             p.add_argument("--skip-tokens", action="store_true")
@@ -179,4 +179,4 @@ def execute(args, evaluator, replay_eval):
         return training(args, cfg, d)
     from walllab.analysis.analysis_config import execute as analysis
 
-    return analysis(cfg, cmd, d, args.plan, getattr(args, "only_model", None))
+    return analysis(cfg, cmd, d, args.plan, model_key(cfg["models"], getattr(args, "only_model", None)))

@@ -1,0 +1,56 @@
+schema: walllab/v1
+kind: evaluation
+config:
+  version: 3
+  run_id: wall_c1_observe_think_4096_20261220
+  dataset:
+    $ref: ../datasets/distance_image_order.yaml
+  models:
+    think4:
+      $ref: ../models/qwen3_vl_4b_thinking.yaml
+  sampling:
+    $ref: ../sampling/distance_holdout26_separate_observation.yaml
+  views:
+    full_t66:
+      window: t66
+      layout: dual_image
+      crop: null
+      size:
+      - 256
+      - 256
+      labels:
+      - 'Image A: '
+      - ' Image B: '
+  tasks:
+    current:
+      measure: wall_normal_distance
+      at: last_visible
+      compare: second_vs_first
+      mode: observed
+  prompts:
+    $ref: ../prompts/distance_observe_think_4096.yaml
+  answers:
+    $ref: ../answers/distance_observe_think_4096.yaml
+  defaults:
+    models:
+    - think4
+    orders:
+    - AB
+    - BA
+    relations:
+    - gt
+    - lt
+    answers:
+    - gen_yesno
+    interpolation: bicubic
+  groups:
+  - task: current
+    templates:
+    - obs_balanced
+    views:
+    - full_t66
+  statistics:
+    $ref: ../statistics/distance_holdout26_choose_controls.yaml
+  reuse:
+    sources: []
+    on_miss: infer

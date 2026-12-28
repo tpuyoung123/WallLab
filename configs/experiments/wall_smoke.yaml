@@ -7,9 +7,9 @@ config:
     $ref: ../datasets/wall_smoke.yaml
   models:
     v5e2:
-      $ref: ../models/v5_epoch2.yaml
+      $ref: ../models/paired_multitask_epoch2.yaml
   sampling:
-    $ref: ../sampling/wall_ocp_lora_e1_full_occlusion_20261225.yaml
+    $ref: ../sampling/original_contact.yaml
   views:
     B0:
       window: original

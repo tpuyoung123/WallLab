@@ -1,0 +1,67 @@
+schema: walllab/v1
+kind: evaluation
+config:
+  version: 3
+  run_id: wall_c1_video_time_20261220
+  dataset:
+    $ref: ../datasets/distance_image_order.yaml
+  models:
+    q4:
+      $ref: ../models/qwen3_vl_4b_instruct.yaml
+  sampling:
+    $ref: ../sampling/distance_video_time.yaml
+  views:
+    vid_local:
+      window: t66_local
+      layout: dual_video
+      crop: null
+      size:
+      - 256
+      - 256
+      labels:
+      - 'First clip: '
+      - ' Second clip: '
+    vid_native:
+      window: t66_native
+      layout: dual_video
+      crop: null
+      size:
+      - 256
+      - 256
+      labels:
+      - 'First clip: '
+      - ' Second clip: '
+  tasks:
+    current:
+      measure: wall_normal_distance
+      at: last_visible
+      compare: second_vs_first
+      mode: observed
+  prompts:
+    $ref: ../prompts/distance_video_time.yaml
+  answers:
+    $ref: ../answers/distance_roi.yaml
+  defaults:
+    models:
+    - q4
+    orders:
+    - AB
+    - BA
+    relations:
+    - gt
+    - lt
+    answers:
+    - binary
+    interpolation: bicubic
+  groups:
+  - task: current
+    templates:
+    - plain_v
+    views:
+    - vid_local
+    - vid_native
+  statistics:
+    $ref: ../statistics/distance_video_time.yaml
+  reuse:
+    sources: []
+    on_miss: infer

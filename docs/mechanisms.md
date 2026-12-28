@@ -1,6 +1,6 @@
 # 早期物理证据的机制分析接口规划
 
-研究问题是模型在第二阶段作答时，能否读出第一阶段的物理证据，以及改变该证据是否改变预测。以同一视频协议下基座、V4 Epoch 1、V5 Epoch 2 的配对差异为比较单位。原始接触题与 V5 修正题面单独报告。
+研究问题是模型在第二阶段作答时，能否读出第一阶段的物理证据，以及改变该证据是否改变预测。以同一视频协议下基座、接触与遮挡诊断 Epoch 1、配对多任务 Epoch 2 的配对差异为比较单位。原始接触题与 V5 修正题面单独报告。
 
 ## 已实现的 trace 接口
 
@@ -63,7 +63,7 @@ C=configs/experiments/pathway_confirmation.yaml
 D=../outputs
 python -m walllab preflight --config "$C" --out "$D"
 # 分别在不同空闲卡执行，或在一张卡上顺序执行
-for model in base v4e1 v5; do
+for model in base contact_diagnostic_epoch1 paired_multitask_epoch2; do
   CUDA_VISIBLE_DEVICES=0 python -m walllab run --config "$C" --out "$D" --only-model "$model" || exit 1
 done
 python -m walllab compare --run "$D/pathway_confirmation"
@@ -84,7 +84,7 @@ python -m walllab plan --config "$C" --out "$D"
 # 首次准备时在安装 PyBullet 的环境中运行，保留已有独立场景时跳过
 PYTHONPATH=. python "$D/calibration_scenes/simulate.py"
 python -m walllab preflight --config "$C" --out "$D"
-for model in base v4e1 v5; do
+for model in base contact_diagnostic_epoch1 paired_multitask_epoch2; do
   python -m walllab run --config "$C" --out "$D" --only-model "$model" || exit 1
 done
 python -m walllab compare --run "$D/decision_calibration"
@@ -103,7 +103,7 @@ python -m walllab replay --run "$D/decision_calibration"
 C=configs/experiments/factor_composition.yaml
 D=../outputs
 python -m walllab preflight --config "$C" --out "$D"
-for model in base v4e1 v5; do
+for model in base contact_diagnostic_epoch1 paired_multitask_epoch2; do
   python -m walllab run --config "$C" --out "$D" --only-model "$model" || exit 1
 done
 python -m walllab compare --run "$D/factor_composition"

@@ -10,7 +10,7 @@ python -m walllab verify-migration
 python -m walllab resolve --config "$C/wall_smoke.yaml"
 ```
 
-[分层配置的写法和迁移清单](configs/README.md) · [机制分析的测量与对照](docs/mechanisms.md)
+[按实验特征选择配置与检查点](configs/README.md#按实验特征选择配置) · [分层配置与迁移清单](configs/README.md) · [机制分析的测量与对照](docs/mechanisms.md)
 
 ## 目录
 
@@ -45,7 +45,7 @@ python -m walllab resolve --config "$C/wall_smoke.yaml"
 
 ## 视频推理与回放
 
-选择一张满足显存要求的空闲 GPU。小样本配置依赖本地 Qwen3-VL-4B-Instruct、V5 Epoch 2、Physion++ testdata_v1 和 wall_rerun_16 的固定帧缓存。运行时先编译计划，缺少预检时自动执行。
+选择一张满足显存要求的空闲 GPU。小样本配置依赖本地 Qwen3-VL-4B-Instruct、配对多任务 Epoch 2、Physion++ testdata_v1 和 wall_rerun_16 的固定帧缓存。运行时先编译计划，缺少预检时自动执行。
 
 ```bash
 python -m walllab plan --config "$C/wall_smoke.yaml" --out "$D"
@@ -55,20 +55,20 @@ python -m walllab replay --run "$D/wall_smoke_v5_e2"
 python -m walllab doctor --smoke "$D/wall_smoke_v5_e2"
 ```
 
-相同代码、计划和输入的中断推理可加 --resume。--archive 只用于格式 3 的行为结果。候选词分数、自由生成和结构化回答分别评价。Wall45 与 readout 迁移入口为 wall_v5_transfer_Wall45.yaml 和 wall_v5_transfer_readout.yaml。
+相同代码、计划和输入的中断推理可加 --resume。--archive 只用于格式 3 的行为结果。候选词分数、自由生成和结构化回答分别评价。Wall45 与 readout 迁移入口为 wall45_autonomous_vs_structured.yaml 和 readout_autonomous_vs_structured.yaml。
 
 ## 数据、LoRA 与选点
 
 ```bash
-T="$C/wall_stage2_mid_v5_instruct_lora.yaml"
+T="$C/train_paired_multitask.yaml"
 python -m walllab preflight --config "$T" --out "$D"
 python -m walllab dry-run --config "$T" --out "$D" --num-workers 2 --max-samples 40 --smoke-model
 ```
 
-正式训练另行执行 `python -m walllab train --config "$T" --out "$D"`。尚无优化器状态续训。训练配置在预检和干跑时传给原始训练器，保留 V5 文件哈希。旧模块 `python -m walllab.train train` 的 --out 仍直接指向最终目录。
+正式训练另行执行 `python -m walllab train --config "$T" --out "$D"`。尚无优化器状态续训。训练配置在预检和干跑时传给原始训练器，保留配对多任务数据的文件哈希。旧模块 `python -m walllab.train train` 的 --out 仍直接指向最终目录。
 
-- 需要从已审计的候选轨迹和仿真素材重建训练集时，执行 `python -m walllab run --config "$C/build_v5.yaml" --out "$D"`。隔离复制仿真媒体，复用原 subset 和源清单，需约 1.5 GiB 额外空间。后续用生成的 `$D/build_v5/training.yaml`。新路径会改变文件哈希。[仓库内配方](recipes/paired_curriculum/)从已审计的轨迹与已生成的仿真材料开始，不包含原始 Physion 下载或 PyBullet 场景合成。
-- 复核原有训练的开发集选点用 `python -m walllab run --config "$C/select_v5.yaml" --out "$D"`。新训练需在副本中修改 options.run 和相应的 options.training。默认按任务、视图、垫位和接触标签等权，平分取早轮。可选 strict_accuracy 和 later。只读开发集，不自动修改适配器或冻结迁移协议。
+- 需要从已审计的候选轨迹和仿真素材重建训练集时，执行 `python -m walllab run --config "$C/build_paired_multitask.yaml" --out "$D"`。隔离复制仿真媒体，复用原 subset 和源清单，需约 1.5 GiB 额外空间。后续用生成的 `$D/build_v5/training.yaml`。新路径会改变文件哈希。[仓库内配方](recipes/paired_curriculum/)从已审计的轨迹与已生成的仿真材料开始，不包含原始 Physion 下载或 PyBullet 场景合成。
+- 复核原有训练的开发集选点用 `python -m walllab run --config "$C/select_paired_multitask.yaml" --out "$D"`。新训练需在副本中修改 options.run 和相应的 options.training。默认按任务、视图、垫位和接触标签等权，平分取早轮。可选 strict_accuracy 和 later。只读开发集，不自动修改适配器或冻结迁移协议。
 
 ## 隐藏状态、线性探测、激活替换与注意力阻断
 
@@ -80,8 +80,8 @@ python -m walllab run --config "$M" --out "$D"
 python -m walllab replay --run "$D/mechanism_smoke"
 ```
 
-- plan 审计完整物理队列，依赖处理器、V5 迁移视频及 outputs/{training_v5,wall_dynamics_v8} 中的 scenes.json 和 media。可用 --plan 指定已审计的 JSON，执行前重新校验实际输入。机制主目录下每个模型分别存档，也可单独 replay 模型子目录。
-- mechanism_smoke 只运行 V5，取 4/2/2 个拟合、开发、测试场景。mechanism_comparison 默认顺序运行 base、v4e1、v5，使用 48/12/16 个场景，未启用注意力阻断。全量包含验收样本，若据此调参须另行冻结确认集。
+- plan 审计完整物理队列，依赖处理器、配对多任务迁移视频及 outputs/{training_v5,wall_dynamics_v8} 中的 scenes.json 和 media。可用 --plan 指定已审计的 JSON，执行前重新校验实际输入。机制主目录下每个模型分别存档，也可单独 replay 模型子目录。
+- mechanism_smoke 只运行配对多任务模型，取 4/2/2 个拟合、开发、测试场景。mechanism_comparison 默认顺序运行基座、接触与遮挡诊断、配对多任务，使用 48/12/16 个场景，未启用注意力阻断。全量包含验收样本，若据此调参须另行冻结确认集。
 - features.npy 的轴为样本、层、区域和隐藏维度。samples.json 保存回答和阻断读出，effects.json 保存双向替换及对照。逐 token 激活只在场景内临时保留。replay 核验 hashes.json，用保存的参数重新拟合线性探测器并写 report.json。改变替换位置需重新前向。
 
 ### 三模型受控实验
@@ -94,7 +94,7 @@ CUDA_VISIBLE_DEVICES=0 python -m walllab run --config "$M" --out "$D"
 python -m walllab compare --run "$D/mechanism_controlled"
 ```
 
-多卡可在计划和预检后分别为三个进程指定独立的 CUDA_VISIBLE_DEVICES 和 `--only-model base`、`--only-model v4e1`、`--only-model v5`。不要同时启动顺序运行命令。所有模型目录写入 hashes.json 后再比较。当前协议的层号从 0 开始，输入是 M_mid 和 B3；未测 B0。首词 YES/NO 分差与生成答案分开解释。
+多卡可在计划和预检后分别为三个进程指定独立的 CUDA_VISIBLE_DEVICES 和 `--only-model base`、`--only-model contact_diagnostic_epoch1`、`--only-model paired_multitask_epoch2`。不要同时启动顺序运行命令。所有模型目录写入 hashes.json 后再比较。当前协议的层号从 0 开始，输入是 M_mid 和 B3；未测 B0。首词 YES/NO 分差与生成答案分开解释。
 
 ## 验收与兼容性
 
@@ -105,4 +105,4 @@ python -m walllab doctor --workspace --archives
 python -m pytest -q tests
 ```
 
-旧版行为配置和 train、trace、cohorts、dataset、probes、doctor 模块仍可直接调用。doctor --workspace 检查 V5 日志、开发集、适配器及三组迁移回放，--archives 逐个比对 test_results/wall_eval_yaml 下带 config.resolved.json 的实验。--alignment 检查原协议小样本时间片。配置校验成功不代表本机已挂载所有素材。
+旧版行为配置和 train、trace、cohorts、dataset、probes、doctor 模块仍可直接调用。doctor --workspace 检查配对多任务训练日志、开发集、适配器及三组迁移回放，--archives 逐个比对 test_results/wall_eval_yaml 下带 config.resolved.json 的实验。--alignment 检查原协议小样本时间片。配置校验成功不代表本机已挂载所有素材。
