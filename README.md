@@ -3,14 +3,14 @@
 在本仓库根目录运行，Python 3.11。先安装与本机 CUDA 匹配的 PyTorch 和 torchvision，再执行 `python -m pip install -r requirements.txt`。基准环境为 torch 2.7.1、torchvision 0.22.1、CUDA 12.6。外部模型、原始媒体、适配器和历史归档需单独挂载。第三方 Map the Flow 环境独立维护。
 
 ```bash
-C=configs/experiments
+python -m walllab list
 D=outputs/check_01
 python -m walllab --help
 python -m walllab verify-migration
-python -m walllab resolve --config "$C/wall_smoke.yaml"
+python -m walllab resolve -e wall_smoke
 ```
 
-[按实验特征选择配置与检查点](configs/README.md#按实验特征选择配置) · [分层配置与迁移清单](configs/README.md) · [机制分析的测量与对照](docs/mechanisms.md)
+[单文件配置与历史兼容](configs/README.md) · [机制分析的测量与对照](docs/mechanisms.md)
 
 ## 目录
 
@@ -25,7 +25,7 @@ python -m walllab resolve --config "$C/wall_smoke.yaml"
 | walllab/tools、walllab/compat | 健康检查、数据工具与旧命令兼容 |
 | tests | 单元测试和依赖本地材料的集成测试 |
 
-日常实验编辑分层 YAML。机器级覆盖用 `WALLLAB_SETTINGS=/path/to/settings.local.yaml`，可用字段和相对路径基准见[配置说明](configs/README.md)。运行时保留 `config.resolved.json` 和 `runtime.resolved.json`。旧回放使用原记录，新运行请使用独立输出目录。配置文件和代码纳入 Git，权重、视频和结果不纳入。
+日常实验统一编辑 [walllab.yaml](walllab.yaml)，以 `-e 实验名` 选择入口。默认执行小样本推理配置。机器级覆盖用 `WALLLAB_SETTINGS=/path/to/settings.local.yaml`，可用字段和相对路径基准见[配置说明](configs/README.md)。运行时保留 `config.resolved.json` 和 `runtime.resolved.json`。旧回放使用原记录，新运行请使用独立输出目录。仅主 YAML 纳入 Git，本地 YAML、权重、视频和结果均忽略。
 
 ## 命令和路径
 
@@ -36,10 +36,10 @@ python -m walllab resolve --config "$C/wall_smoke.yaml"
 | preflight | 全部 | 行为实验核对处理器与复用，训练检查数据和模型，机制实验核对所选输入与权重，工具检查输入路径 |
 | dry-run | training | 加载训练样本，可选 --smoke-model 执行单微批前反向，不更新权重 |
 | run | 全部 | 按 kind 执行。**training 会真正启动训练**，也可使用 train 子命令 |
-| replay | 行为与机制运行目录 | 读取归档和摘要，重算指标。无需 YAML 和 GPU |
+| replay | 行为与机制运行目录 | 读取归档和摘要，重算指标。无需原始实验 YAML 和 GPU |
 | compare | 完整的多模型机制运行目录 | 核对输入与对照，按场景配对汇总到 comparison.json |
 | doctor | 无需配置 | 检查配置，可加 --workspace、--archives、--alignment、--smoke 运行目录 |
-| verify-migration | 无需配置 | 逐份对比旧协议、新入口及迁移前摘要，校验新增入口 |
+| verify-migration | 无需配置 | 验证主文件全部入口和冻结协议。存在旧配置时另行核对迁移摘要 |
 
 除 resolve 外，统一入口的 --out 指父目录，最终目录为 `<out>/<run_id>`，默认在 WallLab/outputs。--config、--plan、--out、--run 均相对当前工作目录。YAML 内数据和模型路径相对 WallLab。不同运行使用独立目录。历史绝对路径须恢复原挂载点，或重建并重新冻结。运行时保存展开后的 config.resolved.json，旧归档不需要重写。
 
@@ -48,35 +48,35 @@ python -m walllab resolve --config "$C/wall_smoke.yaml"
 选择一张满足显存要求的空闲 GPU。小样本配置依赖本地 Qwen3-VL-4B-Instruct、配对多任务 Epoch 2、Physion++ testdata_v1 和 wall_rerun_16 的固定帧缓存。运行时先编译计划，缺少预检时自动执行。
 
 ```bash
-python -m walllab plan --config "$C/wall_smoke.yaml" --out "$D"
-python -m walllab preflight --config "$C/wall_smoke.yaml" --out "$D"
-python -m walllab run --config "$C/wall_smoke.yaml" --out "$D"
+python -m walllab plan -e wall_smoke --out "$D"
+python -m walllab preflight -e wall_smoke --out "$D"
+python -m walllab run -e wall_smoke --out "$D"
 python -m walllab replay --run "$D/wall_smoke_v5_e2"
 python -m walllab doctor --smoke "$D/wall_smoke_v5_e2"
 ```
 
-相同代码、计划和输入的中断推理可加 --resume。--archive 只用于格式 3 的行为结果。候选词分数、自由生成和结构化回答分别评价。Wall45 与 readout 迁移入口为 wall45_autonomous_vs_structured.yaml 和 readout_autonomous_vs_structured.yaml。
+相同代码、计划和输入的中断推理可加 --resume。--archive 只用于格式 3 的行为结果。候选词分数、自由生成和结构化回答分别评价。Wall45 与 readout 迁移入口为 `wall45_autonomous_vs_structured` 和 `readout_autonomous_vs_structured`。
 
 ## 数据、LoRA 与选点
 
 ```bash
-T="$C/train_paired_multitask.yaml"
-python -m walllab preflight --config "$T" --out "$D"
-python -m walllab dry-run --config "$T" --out "$D" --num-workers 2 --max-samples 40 --smoke-model
+T=train_paired_multitask
+python -m walllab preflight -e "$T" --out "$D"
+python -m walllab dry-run -e "$T" --out "$D" --num-workers 2 --max-samples 40 --smoke-model
 ```
 
-正式训练另行执行 `python -m walllab train --config "$T" --out "$D"`。尚无优化器状态续训。训练配置在预检和干跑时传给原始训练器，保留配对多任务数据的文件哈希。旧模块 `python -m walllab.train train` 的 --out 仍直接指向最终目录。
+正式训练另行执行 `python -m walllab train -e "$T" --out "$D"`。尚无优化器状态续训。训练配置在预检和干跑时传给原始训练器，保留配对多任务数据的文件哈希。旧模块 `python -m walllab.train train` 的 --out 仍直接指向最终目录。
 
-- 需要从已审计的候选轨迹和仿真素材重建训练集时，执行 `python -m walllab run --config "$C/build_paired_multitask.yaml" --out "$D"`。隔离复制仿真媒体，复用原 subset 和源清单，需约 1.5 GiB 额外空间。后续用生成的 `$D/build_v5/training.yaml`。新路径会改变文件哈希。[仓库内配方](recipes/paired_curriculum/)从已审计的轨迹与已生成的仿真材料开始，不包含原始 Physion 下载或 PyBullet 场景合成。
-- 复核原有训练的开发集选点用 `python -m walllab run --config "$C/select_paired_multitask.yaml" --out "$D"`。新训练需在副本中修改 options.run 和相应的 options.training。默认按任务、视图、垫位和接触标签等权，平分取早轮。可选 strict_accuracy 和 later。只读开发集，不自动修改适配器或冻结迁移协议。
+- 需要从已审计的候选轨迹和仿真素材重建训练集时，执行 `python -m walllab run -e build_paired_multitask --out "$D"`。隔离复制仿真媒体，复用原 subset 和源清单，需约 1.5 GiB 额外空间。后续用生成的 `$D/build_v5/training.yaml`。新路径会改变文件哈希。[仓库内配方](recipes/paired_curriculum/)从已审计的轨迹与已生成的仿真材料开始，不包含原始 Physion 下载或 PyBullet 场景合成。
+- 复核原有训练的开发集选点用 `python -m walllab run -e select_paired_multitask --out "$D"`。新训练需在副本中修改 options.run 和相应的 options.training。默认按任务、视图、垫位和接触标签等权，平分取早轮。可选 strict_accuracy 和 later。只读开发集，不自动修改适配器或冻结迁移协议。
 
 ## 隐藏状态、线性探测、激活替换与注意力阻断
 
 ```bash
-M="$C/mechanism_smoke.yaml"
-python -m walllab plan --config "$M" --out "$D"
-python -m walllab preflight --config "$M" --out "$D"
-python -m walllab run --config "$M" --out "$D"
+M=mechanism_smoke
+python -m walllab plan -e "$M" --out "$D"
+python -m walllab preflight -e "$M" --out "$D"
+python -m walllab run -e "$M" --out "$D"
 python -m walllab replay --run "$D/mechanism_smoke"
 ```
 
@@ -87,10 +87,10 @@ python -m walllab replay --run "$D/mechanism_smoke"
 ### 三模型受控实验
 
 ```bash
-M="$C/mechanism_controlled.yaml"
-python -m walllab plan --config "$M" --out "$D"
-python -m walllab preflight --config "$M" --out "$D"
-CUDA_VISIBLE_DEVICES=0 python -m walllab run --config "$M" --out "$D"
+M=mechanism_controlled
+python -m walllab plan -e "$M" --out "$D"
+python -m walllab preflight -e "$M" --out "$D"
+CUDA_VISIBLE_DEVICES=0 python -m walllab run -e "$M" --out "$D"
 python -m walllab compare --run "$D/mechanism_controlled"
 ```
 
@@ -100,7 +100,7 @@ python -m walllab compare --run "$D/mechanism_controlled"
 
 ```bash
 python -m pytest -q tests/test_layered.py tests/test_framework.py tests/test_lora_train.py tests/test_mechanism.py tests/test_comparison.py -k 'not processor'
-# 以下命令需要历史实验工作区
+# 以下命令需要历史实验工作区，旧版专题测试所需 YAML 的恢复方式见配置说明
 python -m walllab doctor --workspace --archives
 python -m pytest -q tests
 ```

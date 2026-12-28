@@ -11,13 +11,13 @@
 3. [线性探测](../walllab/analysis/linear_probe.py) 用 V5 仿真第 0–47 组拟合，第 48–59 组开发，独立旧仿真 16 组测试。训练与开发场景曾用于 V5 数据构造，不作为模型独立泛化证据。仅对训练 M_mid 拟合标准化和岭回归，默认 alpha=1。强反弹、远垫、接触按 0.5 阈值报告准确率，81 帧的距离、高度按米，水平离墙速度、带符号竖直速度按米每秒报告 MAE。比较同位置读出、早段训练后跨位置读出、打乱标签及 B3。灰帧上的可读性可能来自前文传播。
 4. [激活替换](../walllab/analysis/trace.py) 在测试场景内固定垫位，弱、强反弹互换同一层全部早段视觉位置，保留接收者其余残差。读出 YES 减 NO 的 logit 分差。供体为 YES 时采用替换后减替换前，供体为 NO 时反号。signed_input 采用未修改的供体与接收者分差作同向比较。自身替换、同强度另一垫位的早段替换、卸载 hook 后的分数应与基线完全一致。随机对照打乱供受体激活差值的 token 顺序后加回接收者，保留转换精度前的扰动范数。minus_shuffled 是目标效应减随机对照。分垫位、视图和层聚合，先平均同场景两个方向，再按场景重抽样，默认 10,000 次。
 
-5. 注意力阻断优先比较同一 SDPA 数学后端的无钩子、恒等因果掩码和目标阻断。恒等 logits 不一致则停止。max_identity_drift 记录该检查的最大分差变化，max_backend_shift 单列默认后端和数学后端之间的差异。mean_gold_margin_drop 使用恒等分差减阻断分差，并按真实标签确定方向。该读出仅供排查，[受控入口](../configs/experiments/mechanism_controlled.yaml) 还按查询位置和因果键数生成随机对照，保护对角线并记录遮断边交集。
+5. 注意力阻断优先比较同一 SDPA 数学后端的无钩子、恒等因果掩码和目标阻断。恒等 logits 不一致则停止。max_identity_drift 记录该检查的最大分差变化，max_backend_shift 单列默认后端和数学后端之间的差异。mean_gold_margin_drop 使用恒等分差减阻断分差，并按真实标签确定方向。该读出仅供排查，[受控入口](../walllab.yaml) 还按查询位置和因果键数生成随机对照，保护对角线并记录遮断边交集。
 
 B3 保留相同时间戳并抹去前 24 帧，固定垫位的两端输入完全相同。这是实现校验，不能单独排除模型的捷径。当前测试集来自已有实验，任何参考其结果选择层或模型的分析均需新场景确认。
 
 ## 已有原语和边界
 
-- [mechanism.py](../walllab/analysis/mechanism.py) 可定位视觉块和时间片，建立注意力阻断掩码，通过上下文管理器在语言层 prefill 阶段干预，并读出下一词对数概率。可通过 [attention_knockout.yaml](../configs/analysis/attention_knockout.yaml) 开启测试集逐层阻断，默认关闭。probes.py 中的合成题不提供隐藏状态线性探测。
+- [mechanism.py](../walllab/analysis/mechanism.py) 可定位视觉块和时间片，建立注意力阻断掩码，通过上下文管理器在语言层 prefill 阶段干预，并读出下一词对数概率。可通过 [attention_knockout 参数](../walllab.yaml) 开启测试集逐层阻断，默认关闭。probes.py 中的合成题不提供隐藏状态线性探测。
 - [flow.py](../walllab/analysis/flow.py) 的 align_video 输入为处理器映射、源帧号、两个分段位置、时间补丁长度和遮挡区间。输出逐片的源帧、可见性和左闭右开 token 区间。仅接受单视频且不跨分段的时间片。张量中的时间戳和模板词不计入视觉区间。doctor --alignment 仅验证原协议小样本。V5 的 16/8/8 采样应另行核对 8/4/4 时间片，禁止直接套用原协议切点。
 - 参考独立检出 third_party/map-the-flow 的 566f3ed064d324408fdf96f7a921ebf1e65f0908，在 analysis 下对照 causal_intervention_tools、information_flow_analysis、effective_pathway_analysis、logit_lens_analysis 和 attention_visualization。保留本项目 Qwen3-VL 处理器及 PEFT 路径，避免将旧架构的层号、词位或依赖直接移入主环境。
 
@@ -56,15 +56,15 @@ B3 保留相同时间戳并抹去前 24 帧，固定垫位的两端输入完全�
 
 ## 独立场景确认
 
-[受控复核配置](../configs/experiments/pathway_confirmation.yaml) 固定既有测试场景用于诊断，另外引入一份独立场景清单。预检从历史计划核对拟合、开发和测试场景，拒绝重复的场景参数、视频、早段或晚段像素摘要。新场景的物理标签同时检查解析落点和高时间分辨率仿真。运行依赖已有场景文件和原始模型回执。
+[受控复核配置](../walllab.yaml) 固定既有测试场景用于诊断，另外引入一份独立场景清单。预检从历史计划核对拟合、开发和测试场景，拒绝重复的场景参数、视频、早段或晚段像素摘要。新场景的物理标签同时检查解析落点和高时间分辨率仿真。运行依赖已有场景文件和原始模型回执。
 
 ```bash
-C=configs/experiments/pathway_confirmation.yaml
+C=pathway_confirmation
 D=../outputs
-python -m walllab preflight --config "$C" --out "$D"
+python -m walllab preflight -e "$C" --out "$D"
 # 分别在不同空闲卡执行，或在一张卡上顺序执行
 for model in base contact_diagnostic_epoch1 paired_multitask_epoch2; do
-  CUDA_VISIBLE_DEVICES=0 python -m walllab run --config "$C" --out "$D" --only-model "$model" || exit 1
+  CUDA_VISIBLE_DEVICES=0 python -m walllab run -e "$C" --out "$D" --only-model "$model" || exit 1
 done
 python -m walllab compare --run "$D/pathway_confirmation"
 ```
@@ -78,14 +78,14 @@ python -m walllab compare --run "$D/pathway_confirmation"
 在 WallLab 目录运行。开发数据依赖已归档的 mechanism_controlled 结果。独立场景由实验目录中的 simulate.py 生成，使用既有 PyBullet 依赖。对已有数据回放时只需要最后一行命令及完整结果目录。
 
 ```bash
-C=configs/experiments/decision_calibration.yaml
+C=decision_calibration
 D=../outputs
-python -m walllab plan --config "$C" --out "$D"
+python -m walllab plan -e "$C" --out "$D"
 # 首次准备时在安装 PyBullet 的环境中运行，保留已有独立场景时跳过
 PYTHONPATH=. python "$D/calibration_scenes/simulate.py"
-python -m walllab preflight --config "$C" --out "$D"
+python -m walllab preflight -e "$C" --out "$D"
 for model in base contact_diagnostic_epoch1 paired_multitask_epoch2; do
-  python -m walllab run --config "$C" --out "$D" --only-model "$model" || exit 1
+  python -m walllab run -e "$C" --out "$D" --only-model "$model" || exit 1
 done
 python -m walllab compare --run "$D/decision_calibration"
 python -m walllab replay --run "$D/decision_calibration"
@@ -97,14 +97,14 @@ python -m walllab replay --run "$D/decision_calibration"
 
 ## 因子读出、组合与因果替换
 
-[实验配置](../configs/experiments/factor_composition.yaml) 使用独立仿真数据和受控机制实验的训练特征。按场景预检输入，再依次执行以下命令。已有完整归档时，回放需要保留原训练特征、样本、清单与模型元数据。
+[实验配置](../walllab.yaml) 使用独立仿真数据和受控机制实验的训练特征。按场景预检输入，再依次执行以下命令。已有完整归档时，回放需要保留原训练特征、样本、清单与模型元数据。
 
 ```bash
-C=configs/experiments/factor_composition.yaml
+C=factor_composition
 D=../outputs
-python -m walllab preflight --config "$C" --out "$D"
+python -m walllab preflight -e "$C" --out "$D"
 for model in base contact_diagnostic_epoch1 paired_multitask_epoch2; do
-  python -m walllab run --config "$C" --out "$D" --only-model "$model" || exit 1
+  python -m walllab run -e "$C" --out "$D" --only-model "$model" || exit 1
 done
 python -m walllab compare --run "$D/factor_composition"
 python -m walllab replay --run "$D/factor_composition"

@@ -9,16 +9,44 @@ import yaml
 import walllab.config.core as core
 from walllab import cli
 from walllab.analysis.linear_probe import summarize
-from walllab.config.config_tree import ROOT, expand, model_key, resolve, verify_migration
+from walllab.config.config_tree import (
+    ENTRIES,
+    PROJECT,
+    ROOT,
+    expand,
+    model_key,
+    project_entry,
+    resolve,
+    verify_migration,
+)
 
 E = ROOT / "experiments"
 
 
 def test_parity_and_entry_inventory():
     counts = verify_migration()
-    assert counts["evaluation"] == 72 and counts["training"] == 4
-    assert counts["analysis"] >= 2 and counts["utility"] >= 5
-    assert sum(counts.values()) == len(list(E.glob("*.yaml")))
+    assert counts["evaluation"] >= 14 and counts["training"] >= 4
+    assert counts["analysis"] >= 6 and counts["utility"] >= 12
+    assert sum(counts.values()) >= len(ENTRIES)
+    if (ROOT / "runtime/defaults.yaml").exists():
+        assert counts["evaluation"] == 72
+        assert sum(counts.values()) == len(list(E.glob("*.yaml")))
+
+
+def test_project_isolation_and_default():
+    assert project_entry() == project_entry(PROJECT["default"])
+    _, cfg = project_entry("train_paired_multitask")
+    cfg["lora"]["rank"] = -1
+    assert project_entry("train_paired_multitask")[1]["lora"]["rank"] > 0
+    with pytest.raises(ValueError, match="unknown experiment"):
+        project_entry("missing")
+
+
+def test_all_project_entries_match_archived_snapshots():
+    for name in ENTRIES:
+        kind, cfg = project_entry(name)
+        if (E / f"{name}.yaml").is_file():
+            assert (kind, cfg) == resolve(E / f"{name}.yaml")
 
 
 def test_overrides_lists_cycle_duplicates_and_escape(tmp_path):
@@ -40,9 +68,9 @@ def test_overrides_lists_cycle_duplicates_and_escape(tmp_path):
         ref("../unknown.yaml")
 
 
-@pytest.mark.parametrize("file", [p for p in E.glob("*.yaml") if "protocol: wall_layers_v6" in p.read_text()])
-def test_frozen_protocol_cannot_change(file, tmp_path):
-    kind, cfg = resolve(file)
+@pytest.mark.parametrize("name", list(PROJECT["frozen"]))
+def test_frozen_protocol_cannot_change(name, tmp_path):
+    kind, cfg = project_entry(name)
     cfg["prompts"]["tampered"] = "bad"
     out = tmp_path / "tampered.yaml"
     out.write_text(yaml.safe_dump(dict(schema="walllab/v1", kind=kind, config=cfg)))

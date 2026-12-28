@@ -1,17 +1,16 @@
 """Process-wide defaults. Paths in these YAML files are based at the package checkout."""
 
+import copy
 import os
 from pathlib import Path
 
-from walllab.config.config_tree import ROOT, expand, load_yaml, merge
+from walllab.config.config_tree import MANIFEST, PROJECT, load_yaml, merge
+from walllab.config.config_tree import ROOT as ROOT
 from walllab.config.core import HOME, digest, need, read, write
-
-RUNTIME = ROOT / "runtime"
 
 
 def settings(override=None):
-    entry = RUNTIME / "defaults.yaml"
-    values = expand(load_yaml(entry), entry.parent, (entry,), ROOT.resolve())
+    values = copy.deepcopy(PROJECT["runtime"])
     if override:
         local = load_yaml(Path(override).resolve())
 
@@ -33,7 +32,7 @@ def settings(override=None):
 
 
 SETTINGS = settings(os.environ.get("WALLLAB_SETTINGS"))
-PROTOCOLS = load_yaml(RUNTIME / "protocols.yaml")
+PROTOCOLS = PROJECT["protocols"]
 PHYSICAL = SETTINGS["physical"]
 ANALYSIS = SETTINGS["mechanism"]
 PATHS = SETTINGS["paths"]
@@ -47,8 +46,8 @@ def frozen(run_id):
     """Read the canonical versioned protocol, not a second implementation in Python."""
     need(run_id in PROTOCOLS["files"], f"unknown frozen protocol {run_id}")
     file = PROTOCOLS["files"][run_id]
-    locked = read(ROOT / PATHS["migration"])[file]
-    cfg = load_yaml(ROOT / file)
+    locked = MANIFEST[file]
+    cfg = copy.deepcopy(PROJECT["frozen"][Path(locked["entry"]).stem])
     need(cfg["run_id"] == run_id and digest(cfg) == locked["sha256"], f"frozen protocol drift: {run_id}")
     return cfg
 

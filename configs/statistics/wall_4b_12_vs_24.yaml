@@ -1,7 +1,0 @@
-draws: 10000
-seed: 20261211
-compare:
-- - reversal12
-  - reversal24
-- - ratio12
-  - ratio24

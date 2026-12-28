@@ -1,8 +1,0 @@
-labels:
-- 'Original trial (first clip): '
-- ' Comparison trial (second clip): '
-relations:
-  gt: farther from
-templates:
-  original: After the video ends, will the red-highlighted object contact the yellow-highlighted object? The final
-    frame identifies both objects. Answer YES or NO.

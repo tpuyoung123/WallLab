@@ -1,6 +1,0 @@
-root: ../data/physion_plusplus/testdata_v1
-cohort: configs/cohorts/wall_smoke.json
-sha256: 024bd4f7bae295ac4c71e8ce98b50a6c872e7689c10becda132401a71026a056
-pair_key: pair_id
-expected_pairs: 1
-on_invalid: fail

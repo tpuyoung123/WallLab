@@ -38,10 +38,10 @@ def build(opts, d):
                 stdout=log,
                 env=dict(os.environ, PYTHONPATH=str(HOME), PYTHONOPTIMIZE=""),
             )
-    from walllab.config.config_tree import ROOT, load_yaml
+    from walllab.config.config_tree import ALIASES, project_entry
     from walllab.training.train import normalize
 
-    cfg = load_yaml(ROOT / SETTINGS["paths"]["legacy_train"] / RECIPE["generated"])
+    _, cfg = project_entry(ALIASES[RECIPE["generated"]])
     for key in ("pilot", "audit", "manifest"):
         path = work / RECIPE[key]
         cfg["dataset"][key] = os.path.relpath(path, HOME)

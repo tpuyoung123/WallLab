@@ -13,3 +13,8 @@ dist/
 *.ckpt
 *.log
 settings.local.yaml
+
+# Keep local experiments, credentials and historical configurations out of commits.
+*.yaml
+*.yml
+!/walllab.yaml

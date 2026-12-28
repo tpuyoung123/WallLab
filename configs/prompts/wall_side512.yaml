@@ -1,7 +1,0 @@
-labels: []
-relations:
-  gt: right
-  lt: left
-templates:
-  position: In which image is the red object farther to the {relation}? Answer only A or B.
-  distance: In which image is the red object {relation} the dark wall? Answer only A or B.

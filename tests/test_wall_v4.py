@@ -2,7 +2,8 @@ import unittest
 from copy import deepcopy
 from pathlib import Path
 
-from walllab.config.core import config, normalize
+from tests import archived_config as config
+from walllab.config.core import normalize
 from walllab.evaluation.score import report
 from walllab.inference.backend import parse_generated
 

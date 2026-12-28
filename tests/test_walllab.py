@@ -4,12 +4,22 @@ import unittest
 from copy import deepcopy
 from pathlib import Path
 
-from walllab.config.core import config, read
+from tests import archived_config as config
+from walllab.config.core import read
 from walllab.evaluation.plan import question
 from walllab.evaluation.score import check_rows, summarize
 
 REPO = Path(__file__).resolve().parents[2]
 HOME = Path(__file__).resolve().parents[1]
+
+
+def original_plan(name):
+    from walllab.evaluation.plan import legacy_plan
+
+    path = HOME / "outputs" / name / "plan.json"
+    if path.is_file():
+        return read(path)
+    return legacy_plan(config(HOME / "configs" / f"{name}.yaml"), HOME)[0]
 
 
 class TestWallLab(unittest.TestCase):
@@ -195,8 +205,8 @@ class TestWallLab(unittest.TestCase):
         self.assertEqual(r["arms"][0]["polarity_balanced_accuracy"]["mean"], 1)
 
     def test_frozen_original_parity(self):
-        p = read(HOME / "outputs/wall_4b_original/plan.json")
-        other = read(HOME / "outputs/wall_8b_original/plan.json")
+        p = original_plan("wall_4b_original")
+        other = original_plan("wall_8b_original")
         self.assertEqual(p["cases"], other["cases"])
         self.assertEqual((p["eligible_pairs"], p["planned"]), (12, 384))
         base = HOME.parent / "test_results/wall_single_video_physical_questions"
@@ -246,7 +256,7 @@ class TestWallLab(unittest.TestCase):
             self.assertEqual(a["both_wordings_correct"], b["both_verbal_correct"])
 
     def test_sampling_parity(self):
-        p = read(HOME / "outputs/wall_4b_12_vs_24/plan.json")
+        p = original_plan("wall_4b_12_vs_24")
         self.assertEqual((p["eligible_pairs"], p["planned"], len(p["excluded"])), (11, 352, 1))
         old = read(
             HOME.parent / "outputs/wall_single_video_physical_questions/fourb_24frame_20261214/preflight.json"

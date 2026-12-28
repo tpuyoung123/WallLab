@@ -2,12 +2,9 @@
 
 import argparse
 import json
-import tempfile
 from pathlib import Path
 
-import yaml
-
-from walllab.config.config_tree import model_key, resolve, verify_migration
+from walllab.config.config_tree import ENTRIES, PROJECT, model_key, project_entry, resolve, verify_migration
 from walllab.config.core import digest, need, read, write
 from walllab.config.settings import SETTINGS, location, record_runtime
 
@@ -17,12 +14,14 @@ def parse():
     commands = parser.add_subparsers(dest="command", required=True)
     for name in ("resolve", "plan", "preflight", "dry-run", "train", "run"):
         p = commands.add_parser(name)
-        p.add_argument("--config", type=Path, required=True)
+        choice = p.add_mutually_exclusive_group()
+        choice.add_argument("--experiment", "-e", help="experiment in walllab.yaml", default=None)
+        choice.add_argument("--config", type=Path, help="standalone experiment YAML")
         p.add_argument("--out", type=Path, help="parent of run_id, or JSON file for resolve")
         if name in ("plan", "preflight", "run"):
             p.add_argument("--plan", type=Path, help="existing audited analysis plan")
         if name == "run":
-            p.add_argument("--only-model", help="model config filename without .yaml, or archived model key")
+            p.add_argument("--only-model", help="model name from the project or archived model key")
             p.add_argument("--resume", action="store_true", help="evaluation only")
         if name == "preflight":
             p.add_argument("--skip-tokens", action="store_true")
@@ -41,6 +40,7 @@ def parse():
     p = commands.add_parser("replay")
     p.add_argument("--run", type=Path, required=True)
     p.add_argument("--archive", action="store_true")
+    commands.add_parser("list")
     commands.add_parser("verify-migration")
     p = commands.add_parser("doctor")
     p.add_argument("--alignment", action="store_true")
@@ -57,17 +57,12 @@ def training(args, cfg, d):
     if args.command == "plan":
         print("training", d, digest(cfg))
         return
-    if args.command in ("preflight", "dry-run"):
-        # Leave the pinned trainer and its original YAML byte-for-byte intact.
-        with tempfile.TemporaryDirectory() as tmp:
-            path = Path(tmp) / "resolved.yaml"
-            path.write_text(yaml.safe_dump(cfg, sort_keys=False))
-            need(digest(train.config(path)) == digest(cfg), "trainer round-trip drift")
-            if args.command == "preflight":
-                return train.preflight_cli(path, d.parent, not args.skip_tokens, not args.skip_model_hashes)
-            return train.dry_run_cli(
-                path, d.parent, args.max_samples, args.num_workers, args.batch_size, args.smoke_model
-            )
+    if args.command == "preflight":
+        return train.preflight_cli(cfg, d.parent, not args.skip_tokens, not args.skip_model_hashes)
+    if args.command == "dry-run":
+        return train.dry_run(
+            cfg, d.parent, args.max_samples, args.num_workers, args.batch_size, args.smoke_model
+        )
     need(not (d / "train_summary.json").exists(), "training already completed, choose another --out")
     result = train.train(
         cfg,
@@ -79,6 +74,18 @@ def training(args, cfg, d):
     print(result["run_id"], result["status"])
 
 
+def compare_analysis(d, cfg):
+    if "composition" in cfg:
+        from walllab.analysis.composition_report import compare
+    elif "calibration" in cfg:
+        from walllab.analysis.decision_report import compare
+    elif "followup" in cfg:
+        from walllab.analysis.pathway_report import compare
+    else:
+        from walllab.analysis.comparison import compare
+    return compare(d)
+
+
 def replay_analysis(d):
     from walllab.analysis.linear_probe import replay
 
@@ -86,18 +93,8 @@ def replay_analysis(d):
         replay(d)
         return
     cfg = read(d / "config.resolved.json")
-    if "composition" in cfg:
-        from walllab.analysis.composition_report import compare
-
-        return compare(d)
-    if "calibration" in cfg:
-        from walllab.analysis.decision_report import compare
-
-        return compare(d)
-    if "followup" in cfg:
-        from walllab.analysis.pathway_report import compare
-
-        return compare(d)
+    if {"composition", "calibration", "followup"}.intersection(cfg):
+        return compare_analysis(d, cfg)
     plan_hash = digest(read(d / "plan.json"))
     for name in cfg["models"]:
         meta = read(d / name / "run.json")
@@ -112,18 +109,13 @@ def replay_analysis(d):
 
 def execute(args, evaluator, replay_eval):
     cmd = args.command
+    if cmd == "list":
+        for name, item in ENTRIES.items():
+            print(item["kind"], name, "(default)" if name == PROJECT["default"] else "")
+        return
     if cmd == "compare":
-        cfg = read(args.run / "config.resolved.json")
-        if "composition" in cfg:
-            from walllab.analysis.composition_report import compare
-        elif "calibration" in cfg:
-            from walllab.analysis.decision_report import compare
-        elif "followup" in cfg:
-            from walllab.analysis.pathway_report import compare
-        else:
-            from walllab.analysis.comparison import compare
-
-        return compare(args.run.resolve())
+        d = args.run.resolve()
+        return compare_analysis(d, read(d / "config.resolved.json"))
     if cmd == "doctor":
         import walllab.tools.doctor as doctor
 
@@ -138,7 +130,7 @@ def execute(args, evaluator, replay_eval):
             need(not args.archive, "archive is for behavior runs")
             return replay_analysis(d)
         return replay_eval(args)
-    kind, cfg = resolve(args.config)
+    kind, cfg = resolve(args.config) if args.config else project_entry(args.experiment)
     if cmd == "resolve":
         if args.out:
             args.out.parent.mkdir(parents=True, exist_ok=True)

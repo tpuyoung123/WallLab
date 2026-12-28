@@ -1,6 +1,0 @@
-root: ../data/physion_plusplus/testdata_v1
-cohort: configs/cohorts/wall_preimpact9.json
-sha256: daff657a2ec180b1a1c72f9c94165f1c2dff5c693c4f5bb40cd422064e8ac06a
-pair_key: pair_id
-expected_pairs: 9
-on_invalid: fail

@@ -1,6 +1,0 @@
-root: ../data/physion_plusplus/testdata_v1
-cohort: configs/cohorts/wall45_key2.json
-sha256: 2c296a90cb615953a004366374f2d5b8f9413db89069e1b999bcf87ef984be12
-pair_key: pair_id
-expected_pairs: 45
-on_invalid: fail

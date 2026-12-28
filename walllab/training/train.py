@@ -282,29 +282,11 @@ def normalize(raw):
 
 
 def config(path):
-    import yaml
+    from walllab.config.config_tree import resolve as resolve_config
 
-    class Unique(yaml.SafeLoader):
-        pass
-
-    def mapping(loader, node):
-        out = {}
-        for key, val in node.value:
-            name = loader.construct_object(key)
-            need(isinstance(name, str) and name not in out, f"invalid/duplicate YAML key: {name}")
-            out[name] = loader.construct_object(val)
-        return out
-
-    Unique.add_constructor("tag:yaml.org,2002:map", mapping)
-    path = Path(path)
-    raw = yaml.load(path.read_text(encoding="utf-8"), Loader=Unique)
-    if raw.get("schema") == "walllab/v1":
-        from walllab.config.config_tree import resolve
-
-        kind, cfg = resolve(path)
-        need(kind == "training", "expected training config")
-        return cfg
-    return normalize(raw)
+    kind, cfg = resolve_config(path)
+    need(kind == "training", "expected training config")
+    return cfg
 
 
 def resolve(path):
@@ -554,7 +536,7 @@ def preflight(cfg, check_tokens=True, check_model_hashes=True):
 
 
 def preflight_cli(config_path, out=None, check_tokens=True, check_model_hashes=True):
-    cfg = config(config_path)
+    cfg = normalize(config_path) if isinstance(config_path, dict) else config(config_path)
     receipt = preflight(cfg, check_tokens=check_tokens, check_model_hashes=check_model_hashes)
     run_dir = (Path(out).resolve() if out else DEFAULT_OUT_ROOT) / cfg["run_id"]
     resolved_path = run_dir / "config.resolved.json"
@@ -1284,7 +1266,7 @@ def dry_run(
 ):
     from transformers import AutoProcessor
 
-    cfg = config(config_path)
+    cfg = normalize(config_path) if isinstance(config_path, dict) else config(config_path)
     preflight_receipt = preflight(cfg, check_tokens=False, check_model_hashes=False)
     model_path = resolve(cfg["model"]["path"])
     proc = AutoProcessor.from_pretrained(str(model_path), local_files_only=cfg["model"]["local_files_only"])
@@ -1399,22 +1381,7 @@ def dry_run(
     return summary
 
 
-def dry_run_cli(
-    config_path,
-    out=None,
-    max_samples=SETTINGS["training"]["max_samples"],
-    num_workers=None,
-    batch_size=None,
-    smoke_model=False,
-):
-    return dry_run(
-        config_path,
-        out=out,
-        max_samples=max_samples,
-        num_workers=num_workers,
-        batch_size=batch_size,
-        smoke_model=smoke_model,
-    )
+dry_run_cli = dry_run
 
 
 def main():

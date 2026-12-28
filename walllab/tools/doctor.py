@@ -15,23 +15,6 @@ OUTPUTS = location("artifacts")
 CHECK = SETTINGS["doctor"]
 
 
-def configs():
-    counts = {}
-    for name, folder, loader in [
-        ("evaluation", CONFIGS, core.config),
-        ("training", CONFIGS / "train", train.config),
-    ]:
-        paths = sorted(folder.glob("*.yaml"))
-        need(paths, f"no {name} configs under {folder}")
-        for path in paths:
-            try:
-                loader(path)
-            except Exception as exc:
-                raise ValueError(f"{path}: {exc}") from exc
-        counts[name] = len(paths)
-    return counts
-
-
 def check_steps(log, steps):
     need(len(log) == steps, "incomplete training log")
     for i, row in enumerate(log, 1):
@@ -43,9 +26,9 @@ def check_steps(log, steps):
 
 
 def training():
-    from walllab.config.config_tree import resolve
+    from walllab.config.config_tree import ALIASES, project_entry
 
-    _, cfg = resolve(CONFIGS / CHECK["training"])
+    _, cfg = project_entry(ALIASES[Path(CHECK["training"]).name])
     train.preflight(cfg, check_tokens=False, check_model_hashes=False)
     run = OUTPUTS / CHECK["runs"] / cfg["run_id"]
     summary = read(run / "train_summary.json")
@@ -112,7 +95,7 @@ def main():
 def check(args):
     from walllab.config.config_tree import verify_migration
 
-    report = dict(configs=configs(), layered=verify_migration())
+    report = dict(configs=verify_migration())
     if args.archives:
         from walllab.evaluation.runner import replay
 

@@ -1,6 +1,7 @@
 """Declarative WallLab config composition. No imports or shell expansion in YAML."""
 
 import copy
+import os
 from pathlib import Path
 
 import yaml
@@ -66,51 +67,64 @@ def expand(value, parent, stack, root):
     return data
 
 
-def experiment_path(path):
-    """Resolve old CLI paths only inside the packaged experiment directory."""
-    path = Path(path).resolve()
-    entries = (ROOT / "experiments").resolve()
-    if path.parent != entries or path.exists():
-        return path
-    aliases = load_yaml(ROOT / "runtime/entry_aliases.yaml")
-    manifest = read(ROOT / "migration.json")
-    matches = [ROOT / item["entry"] for old, item in manifest.items() if Path(old).name == path.name]
-    if path.name in aliases:
-        matches.append(entries / aliases[path.name])
-    if not matches:
-        return path
-    need(len(matches) == 1, "ambiguous legacy entry")
-    target = matches[0].resolve()
-    need(target.parent == entries and target.suffix == ".yaml", "invalid legacy entry")
-    return target
+PROJECT_FILE = Path(os.environ.get("WALLLAB_CONFIG", HOME / "walllab.yaml")).resolve()
+PROJECT = load_yaml(PROJECT_FILE)
+fields(PROJECT, "schema default models experiments runtime protocols frozen aliases")
+need(PROJECT["schema"] == "walllab/project", "invalid project schema")
+ENTRIES = {
+    **PROJECT["experiments"],
+    **{k: dict(kind="evaluation", config=v) for k, v in PROJECT["frozen"].items()},
+}
+need(
+    len(ENTRIES) == len(PROJECT["experiments"]) + len(PROJECT["frozen"]) and PROJECT["default"] in ENTRIES,
+    "duplicate or missing project entry",
+)
+MANIFEST = read(ROOT / PROJECT["runtime"]["paths"]["migration"])
+ALIASES = {Path(k).name: Path(v["entry"]).stem for k, v in MANIFEST.items()}
+ALIASES.update({k: Path(v).stem for k, v in PROJECT["aliases"].items()})
 
 
 def model_key(models, name):
-    """Allow model file stems on the CLI while retaining archived result keys."""
     if name is None or name in models:
         return name
-    files = [p for p in (ROOT / "models").glob("*.yaml") if p.stem == name]
-    need(len(files) == 1, f"unknown model: {name}")
-    path = files[0].resolve()
-    need(path.is_relative_to(ROOT.resolve()), "outside config tree")
-    config = expand(load_yaml(path), path.parent, (path,), ROOT.resolve())
-    keys = [key for key, value in models.items() if value == config]
+    config = PROJECT["models"].get(name)
+    keys = [k for k, v in models.items() if v == config]
     need(len(keys) == 1, f"model missing or ambiguous in this experiment: {name}")
     return keys[0]
 
 
+def project_entry(name=None):
+    name = PROJECT["default"] if name is None else name
+    need(name in ENTRIES, f"unknown experiment {name!r}, use walllab list")
+    entry = ENTRIES[name]
+    fields(entry, "kind config")
+    return validate_entry(entry["kind"], copy.deepcopy(entry["config"]))
+
+
 def resolve(path):
-    path = experiment_path(path)
+    path = Path(path).resolve()
+    if path == PROJECT_FILE:
+        return project_entry()
+    if (
+        not path.exists()
+        and path.parent in (ROOT, ROOT / "train", ROOT / "experiments")
+        and path.suffix == ".yaml"
+    ):
+        name = ALIASES.get(path.name, path.stem)
+        if name in ENTRIES:
+            return project_entry(name)
+        if path.parent == ROOT / "experiments" and name != path.stem:
+            path = path.with_name(name + ".yaml")
     raw = load_yaml(path)
     need(isinstance(raw, dict), "expected YAML mapping")
     if raw.get("schema") == SCHEMA:
         fields(raw, "schema kind config")
-        kind = raw["kind"]
         root = ROOT.resolve() if path.is_relative_to(ROOT.resolve()) else path.parent
-        cfg = expand(raw["config"], path.parent, (path,), root)
-    else:
-        kind = "training" if raw.get("schema") == "wall_lora_train_v1" else "evaluation"
-        cfg = raw
+        return validate_entry(raw["kind"], expand(raw["config"], path.parent, (path,), root))
+    return validate_entry("training" if raw.get("schema") == "wall_lora_train_v1" else "evaluation", raw)
+
+
+def validate_entry(kind, cfg):
     need(isinstance(cfg, dict), "expected config object")
     if kind == "evaluation":
         cfg = core.validate_config(cfg)
@@ -132,26 +146,28 @@ def resolve(path):
 
 
 def verify_migration():
-    import walllab.training.train as train
-
-    manifest = read(ROOT / "migration.json")
-    counts = dict(evaluation=0, training=0)
-    legacy_paths = {
-        str(p.relative_to(ROOT)) for p in [*ROOT.glob("*.yaml"), *(ROOT / "train").glob("*.yaml")]
-    }
-    need(legacy_paths == set(manifest), "legacy migration inventory mismatch")
-    for legacy, item in manifest.items():
-        kind, new = resolve(ROOT / item["entry"])
-        old = (train.config if legacy.startswith("train/") else core.config)(ROOT / legacy)
+    """Check the compact distribution and any locally restored historical configurations."""
+    counts = {}
+    for name in ENTRIES:
+        kind, _ = project_entry(name)
+        counts[kind] = counts.get(kind, 0) + 1
+    archived = {str(p.relative_to(ROOT)) for p in [*ROOT.glob("*.yaml"), *(ROOT / "train").glob("*.yaml")]}
+    if archived:
+        need(archived == set(MANIFEST), "incomplete historical configuration archive")
+    for legacy, item in MANIFEST.items():
+        name = Path(item["entry"]).stem
+        previous, current = ROOT / legacy, ROOT / item["entry"]
+        if not previous.exists() and not current.exists():
+            continue
+        need(previous.is_file() and current.is_file(), f"incomplete archive: {legacy}")
+        kind, new = resolve(current)
+        old_kind, old = resolve(previous)
         need(
-            kind == item["kind"] and digest(old) == digest(new) == item["sha256"] and list(old) == list(new),
+            old_kind == kind == item["kind"]
+            and digest(old) == digest(new) == item["sha256"]
+            and list(old) == list(new),
             f"migration drift: {legacy}",
         )
-        counts[kind] += 1
-    migrated = {v["entry"] for v in manifest.values()}
-    need(len(migrated) == len(manifest), "duplicate migration entry")
-    for path in sorted((ROOT / "experiments").glob("*.yaml")):
-        if str(path.relative_to(ROOT)) not in migrated:
-            kind, _ = resolve(path)
+        if name not in ENTRIES:
             counts[kind] = counts.get(kind, 0) + 1
     return counts

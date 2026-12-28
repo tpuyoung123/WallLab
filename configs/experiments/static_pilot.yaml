@@ -1,9 +1,0 @@
-schema: walllab/v1
-kind: utility
-config:
-  run_id: static_pilot
-  tool: synthetic
-  action: build
-  options:
-    n_scenes: 9
-    seed: 20261222

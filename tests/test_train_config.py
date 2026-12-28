@@ -59,7 +59,9 @@ class TrainConfigTests(unittest.TestCase):
         self.assertFalse(receipt["model"]["model_hashes_checked"])
 
     def test_duplicate_yaml_key_rejected(self):
-        text = CFG_PATH.read_text(encoding="utf-8").replace("  rank: 16\n", "  rank: 16\n  rank: 16\n", 1)
+        text = yaml.safe_dump(config(CFG_PATH), sort_keys=False).replace(
+            "  rank: 16\n", "  rank: 16\n  rank: 16\n", 1
+        )
         with tempfile.TemporaryDirectory() as td:
             p = Path(td) / "dup.yaml"
             p.write_text(text, encoding="utf-8")
@@ -67,7 +69,7 @@ class TrainConfigTests(unittest.TestCase):
                 config(p)
 
     def _write_mutated(self, td, mutate):
-        raw = yaml.safe_load(CFG_PATH.read_text(encoding="utf-8"))
+        raw = config(CFG_PATH)
         mutate(raw)
         p = Path(td) / "bad.yaml"
         p.write_text(yaml.safe_dump(raw, sort_keys=False), encoding="utf-8")

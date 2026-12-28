@@ -1,6 +1,0 @@
-root: ../data/physion_plusplus/testdata_v1
-cohort: configs/cohorts/wall_holdout26.json
-sha256: 29744fb81d7135247a76c38de85df4e2565292fb569512f96b696f984b355097
-pair_key: pair_id
-expected_pairs: 26
-on_invalid: fail

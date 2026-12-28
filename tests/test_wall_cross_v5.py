@@ -4,7 +4,8 @@ from pathlib import Path
 import torch
 from tokenizers import Tokenizer
 
-from walllab.config.core import config, file_sha, read
+from tests import archived_config as config
+from walllab.config.core import file_sha, read
 from walllab.inference.backend import parse_generated, yesno_readout
 
 ROOT = Path(__file__).resolve().parents[2]

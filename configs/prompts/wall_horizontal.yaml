@@ -1,7 +1,0 @@
-labels: []
-relations:
-  gt: right
-  lt: left
-templates:
-  compare: In which image is the small object farther to the {relation}? Answer only A or B.
-  stack: Which dot is farther to the {relation}? Answer only A or B.

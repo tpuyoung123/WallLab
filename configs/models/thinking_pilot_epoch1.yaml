@@ -1,5 +1,0 @@
-path: ../models/Qwen3-VL-4B-Thinking
-adapter: ../outputs/training_v1/runs/wall_stage1_pilot_lora_20261222/checkpoints/epoch_1
-dtype: bfloat16
-attention: sdpa
-min_free_gib: 24

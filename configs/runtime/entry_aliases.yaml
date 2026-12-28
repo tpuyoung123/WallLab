@@ -1,5 +1,0 @@
-# Older utility commands have no standalone entry in migration.json.
-manifest_v1.yaml: build_physion_manifest.yaml
-pilot_v1.yaml: build_thinking_pilot.yaml
-build_v5.yaml: build_paired_multitask.yaml
-select_v5.yaml: select_paired_multitask.yaml

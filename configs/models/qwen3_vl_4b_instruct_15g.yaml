@@ -1,4 +1,0 @@
-path: ../models/Qwen3-VL-4B-Instruct
-dtype: bfloat16
-attention: sdpa
-min_free_gib: 15
