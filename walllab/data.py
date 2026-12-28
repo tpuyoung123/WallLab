@@ -23,7 +23,9 @@ def rows(c):
         need(
             {"id", "split", "video", "answer"}
             <= r.keys()
-            <= set("id split video answer frames group strength pad prompt target domain truth".split()),
+            <= set(
+                "id split video answer frames group cluster strength pad prompt target domain truth".split()
+            ),
             "invalid manifest fields",
         )
         need(r["split"] in ("train", "dev", "test") and r["answer"] in c["answers"], "invalid split or label")
@@ -32,6 +34,8 @@ def rows(c):
             need(type(r["strength"]) is int and r["strength"] in [0, 1], "invalid strength")
         if "pad" in r:
             need(r["pad"] in ["NEAR", "FAR"], "invalid pad")
+        if "cluster" in r:
+            need(isinstance(r["cluster"], str) and r["cluster"], "invalid cluster")
         if "group" in r:
             need(isinstance(r["group"], (str, int)) and str(r["group"]), "invalid group")
         if "domain" in r:
@@ -44,7 +48,7 @@ def rows(c):
             )
         ids.add(r["id"])
         r["video"] = str((path.parent / r["video"]).resolve())
-        for key in ("group", "video"):
+        for key in ("group", "cluster", "video"):
             if key in r:
                 need(splits.setdefault((key, r[key]), r["split"]) == r["split"], "cross-split leakage")
         r.setdefault("prompt", c["prompt"])
@@ -92,7 +96,8 @@ def view(x, d, name):
     if span is None:
         return x
     y = x.copy()
-    y[slice(*span)] = d["gray"]
+    for start, end in span if isinstance(span[0], list) else [span]:
+        y[start:end] = d["gray"]
     return y
 
 

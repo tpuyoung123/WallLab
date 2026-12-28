@@ -154,3 +154,66 @@ def test_pooled_batch_matches_individual_hooks():
         assert logits[i].tolist() == pair
         assert torch.equal(h[i], torch.stack(list(features.values())))
     assert not any(layer._forward_hooks for layer in model.layers)
+
+
+def test_distance_control_edges():
+    from walllab.mechanism import control_edges
+
+    causal = torch.ones(12, 12, dtype=torch.bool).tril()
+    t = causal.clone()
+    t[9:, :5] = False
+    for width in [None, 4]:
+        out = control_edges(causal, t, 7, width)
+        assert torch.equal(out, control_edges(causal, t, 7, width))
+        assert torch.equal(out.sum(1), t.sum(1))
+        for q in [9, 10, 11]:
+            for i in range(0, q, width or 12):
+                s = slice(max(0, q - i - (width or 12)), q - i)
+                a, b = ~t[q, s], ~out[q, s]
+                assert a.sum() == b.sum()
+                assert (a & b).sum() == max(0, 2 * int(a.sum()) - len(a))
+
+
+def test_cache_free_suffix_replay():
+    from walllab.mechanism import DecoderReplay
+
+    class Block(nn.Module):
+        def __init__(self):
+            super().__init__()
+            self.self_attn = nn.Identity()
+
+        def forward(self, x, attention_mask=None, **kwargs):
+            if attention_mask is None:
+                return x.cumsum(1)
+            return attention_mask[0, 0].float() @ x
+
+    class Model(nn.Module):
+        def __init__(self):
+            super().__init__()
+            self.model = nn.Module()
+            self.model.language_model = nn.Module()
+            self.model.language_model.layers = nn.ModuleList([Block() for _ in range(4)])
+            self.model.language_model.norm = nn.Identity()
+            self.lm_head = nn.Identity()
+            self.config = SimpleNamespace(vision_config=SimpleNamespace(deepstack_visual_indexes=[0]))
+
+        def forward(self, input_ids, **kwargs):
+            x = torch.stack([input_ids, -input_ids], 2).float()
+            for layer in self.model.language_model.layers:
+                x = layer(x, attention_mask=None)
+            return SimpleNamespace(logits=x)
+
+    model = Model().eval()
+    ids = torch.tensor([[1, 2, 3], [4, 5, 6]])
+    capture = DecoderReplay(model, dict(input_ids=ids), 1, dict(early=[0], last=[2]), [0, 1])
+    ref = capture.replay(3)
+    assert torch.equal(ref[0], capture.native)
+    mask = torch.ones(3, 3, dtype=torch.bool).tril()
+    assert torch.equal(ref[0], capture.replay(3, masks={2: mask})[0])
+    mask[-1, 0] = False
+    assert not torch.equal(ref[0], capture.replay(3, masks={2: mask})[0])
+    donor = capture.inputs[2][0][:, :1]
+    assert torch.equal(ref[0], capture.replay(3, patch=(1, "early", donor))[0])
+    assert not torch.equal(ref[0], capture.replay(3, patch=(1, "early", donor.flip(0)))[0])
+    assert torch.equal(capture.replay(3)[0], ref[0])
+    assert not any(b._forward_pre_hooks for b in capture.layers)

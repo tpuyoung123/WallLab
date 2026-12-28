@@ -226,3 +226,113 @@ def knockout(inputs, a, seed):
             item["overlap"] = int(((controls[0] != controls[1]) & (controls[0] != controls[2])).sum())
             result.append(item)
     return result
+
+
+class DecoderReplay:
+    """Replay a suffix of a Qwen3-VL decoder after the last visual injection.
+
+    Capture one native prefill. Every intervention starts with the unchanged
+    batch, position embeddings and cache-free layer arguments from that prefill.
+    """
+
+    @torch.inference_mode()
+    def __init__(self, model, inputs, start, regions, answer_ids):
+        base = model.get_base_model() if hasattr(model, "get_base_model") else model
+        self.layers = find_attention_layers(base)
+        self.norm = base.model.language_model.norm
+        self.head = base.lm_head
+        deep = base.config.vision_config.deepstack_visual_indexes
+        need(
+            not model.training and len(deep) <= start < len(self.layers),
+            "replay must start after DeepStack in eval mode",
+        )
+        self.start = start
+        self.inputs = {}
+        self.regions = regions
+        self.answer_ids = answer_ids
+
+        def hook(i):
+            def save(module, args, kwargs):
+                need(len(args) == 1 and kwargs.get("past_key_values") is None, "unexpected decoder call")
+                self.inputs[i] = (args[0], kwargs)
+
+            return save
+
+        with ExitStack() as stack:
+            for i in range(start, len(self.layers)):
+                stack.callback(self.layers[i].register_forward_pre_hook(hook(i), with_kwargs=True).remove)
+            out = model(**inputs, use_cache=False, logits_to_keep=1)
+        self.native = out.logits[:, -1].float()
+        need(len(self.inputs) == len(self.layers) - start, "incomplete suffix capture")
+        self.weights = torch.zeros(len(regions), inputs["input_ids"].shape[1], device=self.native.device)
+        for j, ix in enumerate(regions.values()):
+            self.weights[j, ix] = 1 / len(ix)
+
+    @torch.inference_mode()
+    def replay(self, read_layer, patch=None, masks=None):
+        """Patch a decoder output or override attention masks keyed by block."""
+        need(self.start <= read_layer < len(self.layers), "invalid read layer")
+        masks = {} if masks is None else masks
+        need(all(i in self.inputs for i in masks), "mask outside replay window")
+        if patch is None:
+            start = self.start
+            h = self.inputs[start][0]
+        else:
+            layer, region, donor = patch
+            need(not masks and self.start <= layer < read_layer, "patch must precede readout")
+            start = layer + 1
+            h = self.inputs[start][0].clone()
+            ix = self.regions[region]
+            need(donor.shape == (len(h), len(ix), h.shape[-1]) and donor.dtype == h.dtype, "invalid donor")
+            h[:, ix] = donor
+        for i in range(start, len(self.layers)):
+            kw = self.inputs[i][1]
+            if i in masks:
+                mask = masks[i]
+                need(
+                    kw.get("attention_mask") is None
+                    and mask.dtype == torch.bool
+                    and mask.shape == h.shape[1:2] * 2,
+                    "invalid replay mask",
+                )
+                kw = dict(kw, attention_mask=mask[None, None])
+            h = self.layers[i](h, **kw)
+            if i == read_layer:
+                pooled = self.weights @ h.float()
+        logits = self.head(self.norm(h)[:, -1:])[:, 0].float()
+        return logits[:, self.answer_ids], logits.argmax(-1), pooled
+
+
+def control_edges(causal, allowed, seed, bin_width=None):
+    """Randomize blocked keys, minimizing intersection within each distance bin.
+
+    Without binning this attains the global minimum overlap per query. With
+    binning it matches the exact distance histogram at the chosen resolution.
+    """
+    need(
+        causal.device.type == "cpu"
+        and causal.shape == allowed.shape
+        and causal.ndim == 2
+        and causal.dtype == allowed.dtype == torch.bool
+        and causal.shape[0] == causal.shape[1]
+        and torch.equal(causal, torch.ones_like(causal).tril())
+        and not (allowed & ~causal).any()
+        and allowed.diagonal().all(),
+        "invalid causal mask",
+    )
+    need(bin_width is None or type(bin_width) is int and bin_width > 0, "invalid distance bin")
+    span = bin_width or len(causal)
+    rng = np.random.default_rng(seed)
+    target = (causal & ~allowed).numpy()
+    out = causal.clone()
+    for q in np.where(target.any(1))[0]:
+        keys = np.arange(q)
+        bins = (q - 1 - keys) // span
+        for b in np.unique(bins[target[q, :q]]):
+            block = keys[bins == b]
+            hit = target[q, block]
+            count = int(hit.sum())
+            choices = np.concatenate((rng.permutation(block[~hit]), rng.permutation(block[hit])))
+            out[q, choices[:count]] = False
+    need(torch.equal(out.sum(1), allowed.sum(1)) and out.diagonal().all(), "control count mismatch")
+    return out

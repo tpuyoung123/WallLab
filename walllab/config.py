@@ -85,9 +85,22 @@ def load(path):
         return indices(v) and len(v) == 2 and v[-1] <= len(frames) and not any(x % 2 for x in v)
 
     need(interval(d["cuts"]) and 0 < d["cuts"][0] and d["cuts"][1] < len(frames), "invalid cuts")
+
+    def valid_mask(v):
+        if v is None or interval(v):
+            return True
+        if not isinstance(v, list) or not v:
+            return False
+        end = 0
+        for pair in v:
+            if not (indices(pair) and len(pair) == 2 and end <= pair[0] and pair[1] <= len(frames)):
+                return False
+            end = pair[1]
+        return True
+
     need(
         isinstance(d["views"], dict)
-        and all(isinstance(k, str) and (v is None or interval(v)) for k, v in d["views"].items()),
+        and all(isinstance(k, str) and valid_mask(v) for k, v in d["views"].items()),
         "invalid views",
     )
     need(t["view"] in d["views"] and a["view"] in d["views"], "unknown view")

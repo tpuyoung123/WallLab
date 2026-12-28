@@ -173,7 +173,7 @@ def behavior(c, records, pred):
             blocks[(row.get("domain", "test"), p["view"])].append({**p, **row})
     result["domains"] = {}
     for (domain, v), block in blocks.items():
-        groups = [r.get("group", r["id"]) for r in block]
+        groups = [r.get("cluster", r.get("group", r["id"])) for r in block]
         out = {}
         methods = dict(raw=[labels[int(r["margin"] < 0)] for r in block])
         if "threshold" in result:

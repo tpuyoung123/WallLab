@@ -314,3 +314,27 @@ def test_cluster_significance():
     assert sign_probability([0, 0, 0]) == 1
     assert sign_probability([2, -2]) == 0.75
     assert np.allclose(holm([0.07, 0.01, 0.08]), [0.14, 0.03, 0.14])
+
+
+def test_masked_partial_patch_and_cluster(tmp_path):
+    c = yaml.safe_load((ROOT / "walllab.yaml").read_text())
+    c["data"]["views"]["single"] = [[0, 15], [16, 24]]
+    c["data"]["manifest"] = "data.jsonl"
+    p = tmp_path / "sample.yaml"
+    p.write_text(yaml.safe_dump(c))
+    cfg = load(p)
+    x = np.arange(32, dtype=np.uint8)[:, None, None, None]
+    y = view(x, cfg["data"], "single")
+    assert np.flatnonzero(y.flatten() != cfg["data"]["gray"]).tolist() == [15, *range(24, 32)]
+    assert x.max() == 31
+    rec = [
+        dict(id=g, group=g, cluster="scene", split=g, video=f"{g}.npy", answer="YES")
+        for g in ["train", "test"]
+    ]
+    (tmp_path / "data.jsonl").write_text("\n".join(map(json.dumps, rec)))
+    with pytest.raises(ValueError, match="leakage"):
+        rows(cfg)
+    c["data"]["views"]["single"] = [[0, 15], [14, 24]]
+    p.write_text(yaml.safe_dump(c))
+    with pytest.raises(ValueError, match="invalid views"):
+        load(p)

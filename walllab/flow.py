@@ -9,7 +9,7 @@ import numpy as np
 import torch
 
 from .config import digest, file_sha, need, read, write
-from .data import pixels, video
+from .data import pixels, video, view
 from .mechanism import find_attention_layers, positions
 from .model import Qwen, encode, model_receipt
 
@@ -38,7 +38,7 @@ def pooled_forward(model, feed, regions, layers):
 
 
 @torch.inference_mode()
-def sweep(engine, c, block, verify=False):
+def sweep(engine, c, block, verify=False, *, all_train_views=False):
     """Reuse identical Qwen3-VL temporal patches within a matched group only."""
     a, d = c["analysis"], c["data"]
     proc, model = engine.proc, engine.model
@@ -85,10 +85,22 @@ def sweep(engine, c, block, verify=False):
             )
             embed(x, keys)
         for name, span in d["views"].items():
-            if r["split"] == "train" and name != a["view"]:
+            if r["split"] == "train" and not all_train_views and name != a["view"]:
                 continue
             sequence = keys.copy()
-            if span:
+            if span and isinstance(span[0], list):
+                # A visibility boundary may cross a temporal patch. Re-encode the
+                # affected pair, never substitute a token from unmasked frames.
+                masked = view(clip, d, name)
+                sequence = [pixels(masked[i : i + 2]) for i in range(0, len(masked), 2)]
+                if any(k not in cache for k in sequence):
+                    x, meta = encode(proc, c, prompt, masked)
+                    need(
+                        meta["input_sha"] == info["input_sha"] and meta["grid"] == info["grid"],
+                        "different masked input grid",
+                    )
+                    embed(x, sequence)
+            elif span:
                 start, end = [v // 2 for v in span]
                 sequence[start:end] = [blank] * (end - start)
             key = tuple(sequence)
@@ -125,8 +137,6 @@ def sweep(engine, c, block, verify=False):
         scores.extend(zip(pair, logits.argmax(-1).cpu().tolist()))
         features.append(states.half().cpu().numpy())
         if verify:
-            from .data import view
-
             task = next(x for x in tasks if x["index"] == start)
             x, _ = encode(proc, c, prompt, view(raw[task["id"]], d, task["view"]))
             original = visual(x.pixel_values_videos.to(base.device, visual.dtype), grid_thw=grid)
