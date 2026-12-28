@@ -12,9 +12,14 @@ dist/
 *.pt
 *.ckpt
 *.log
-settings.local.yaml
 
-# Keep local experiments, credentials and historical configurations out of commits.
+# Only the editable template belongs in Git.
 *.yaml
 *.yml
 !/walllab.yaml
+
+*.npz
+*.jsonl
+*.mp4
+*.bin
+.env

@@ -8,6 +8,6 @@ safetensors
 scipy>=1.10
 torchvision
 Pillow
-peft>=0.17
+peft>=0.17,<1
 pytest>=8
 scikit-learn>=1.6
