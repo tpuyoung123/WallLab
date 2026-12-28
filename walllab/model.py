@@ -98,10 +98,13 @@ class Qwen:
 
 
 def prepare(proc, c, r, name):
+    return encode(proc, c, r["prompt"], view(video(r, c["data"]), c["data"], name))
+
+
+def encode(proc, c, prompt, rgb):
     d = c["data"]
-    rgb = view(video(r, d), d, name)
     ix, fps = d["frames"], d["fps"]
-    content = [dict(type="video"), dict(type="text", text="\n" + r["prompt"])]
+    content = [dict(type="video"), dict(type="text", text="\n" + prompt)]
     t = proc.apply_chat_template(
         [dict(role="user", content=content)], tokenize=False, add_generation_prompt=True
     )

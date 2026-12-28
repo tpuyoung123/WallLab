@@ -51,3 +51,18 @@ JSONL 每行一个对象。下面的一行展示原始视频的格式。
 - 线性探测在 train 上标准化并拟合岭分类器，在 test 上评价。保留分段、问题和末位置的均值向量及样本 ID。提供强度和垫位时，同时计算“弱配近、强配远”的组合准确率。
 - 激活替换要求每个 `group` 完整覆盖 `strength` 的 0、1 与 `pad` 的 NEAR、FAR 四种组合。检查同组问题、中段及无关因素像素一致性。前段固定垫位，后段固定强度。记录自身替换、供体替换和打乱差分三种结果。普通二分类数据请将 `patch_layers` 设为空列表。
 - 注意力阻断的 `target` 按信息源到接收位置命名，例如 `video-to-last`。可用区域有 early、middle、late、video、question、last。使用相同的数学 SDPA 后端核对恒等掩码和逐查询等边数随机对照。探测可读性与干预后的预测变化应分别解释。
+
+## 多域行为与全层探测
+
+清单可选填 `domain` 和 `truth`。前者是分布名称，后者是以物理量名称为键、有限数值为值的对象。两者仅用于分层和评估，不拼入提示词。把要回归的字段名写入 `analysis.continuous`，将 `analysis.probe_layers` 设为待测的零基层号列表。普通非四格数据先清空 `patch_layers` 和 `knockout_layers`。使用 `flow` 时将 `inference.generate` 设为 true、`max_new_tokens` 设为 1。需要长回答时另用 `run`。
+
+```bash
+python -m walllab flow
+python -m walllab flow-report outputs/experiment/flow
+python -m walllab flow-report outputs/experiment/flow --frozen outputs/experiment/flow/readouts.npz
+```
+
+- `flow` 同时采集候选词分数、全词表贪心首词和解码块输出。每组内的提示词、划分、分布和图像尺寸须一致。训练行仅采集 `analysis.view`，其余行采集所有视图。按视觉帧对复用 Qwen3-VL 视觉编码和 DeepStack 特征，每种划分及分布的首组抽查原生编码一致性。批量矩阵运算的 BF16 舍入可能改变边界决策，比较模型时固定 `analysis.batch_size`。与单条前向的差异保存在组文件的 `checks` 中。
+- 采集按组保存，配置、输入及权重摘要相同且已保存状态校验通过时可续跑。状态数组的维度依次为去重输入、解码层、区域、通道。区域向量先以 FP32 求均值，再以 FP16 保存。采集前评估磁盘空间。不要并发写同一个输出目录。
+- `flow-report` 在 CPU 上用训练行标准化，拟合每层每个区域的独立岭回归。二元目标编码为 0 和 1，判定阈值为 0.5。连续量报告 MAE 和 R²，真值无方差时 R² 为空。传入 `--frozen` 则跳过拟合，要求同一模型、层、区域、目标及训练视图。输出覆盖目录中的上一次统计结果，不改变采集文件。归档多个探针结果前请分别复制结果文件。
+- `readouts.npz` 保存含标准化变换的线性参数。`scores.npz` 按样本和视图、层、区域、目标存储预测。`report.json` 提供分布和视图分层结果。行为校准仅使用 dev，置信区间按组重抽样，次数由 `analysis.bootstrap` 指定。探针和外部几何规则需要独立监督，不能作为自主回答的成绩。

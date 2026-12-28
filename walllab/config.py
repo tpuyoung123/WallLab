@@ -50,7 +50,7 @@ def load(path):
         "data": "manifest fps frames cuts gray views",
         "inference": "generate max_new_tokens calibrate",
         "training": "view epochs accumulation learning_rate weight_decay clip_norm rank alpha dropout modules",
-        "analysis": "view probe_layers ridge patch_layers patch_regions knockout_layers target",
+        "analysis": "view batch_size bootstrap continuous probe_layers ridge patch_layers patch_regions knockout_layers target",
     }
     for k, keys in fields.items():
         section = c[k] if k else c
@@ -92,7 +92,15 @@ def load(path):
     )
     need(t["view"] in d["views"] and a["view"] in d["views"], "unknown view")
     need(type(i["generate"]) is bool and type(i["calibrate"]) is bool, "invalid inference options")
-    for n in [i["max_new_tokens"], t["epochs"], t["rank"], t["accumulation"], t["alpha"]]:
+    for n in [
+        a["batch_size"],
+        a["bootstrap"],
+        i["max_new_tokens"],
+        t["epochs"],
+        t["rank"],
+        t["accumulation"],
+        t["alpha"],
+    ]:
         need(type(n) is int and n > 0, "expected positive integer")
     need(
         all(positive(x) for x in [t["learning_rate"], t["clip_norm"], a["ridge"]])
@@ -105,6 +113,12 @@ def load(path):
         and t["modules"]
         and all(isinstance(k, str) and k.isidentifier() for k in t["modules"]),
         "invalid LoRA targets",
+    )
+    need(
+        isinstance(a["continuous"], list)
+        and all(isinstance(k, str) and k.isidentifier() for k in a["continuous"])
+        and len(set(a["continuous"])) == len(a["continuous"]),
+        "invalid continuous targets",
     )
     for key in ["probe_layers", "patch_layers", "knockout_layers"]:
         need(indices(a[key]), "invalid layer selection")

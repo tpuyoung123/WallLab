@@ -200,3 +200,117 @@ def test_training_loop_with_tiny_cpu_model(cfg, monkeypatch, tmp_path):
     assert log.count("dev") == 2 and "test" not in log
     assert report["best_epoch"] == 2 and (tmp_path / "epoch-2").is_dir()
     assert report["history"][1]["dev_loss"] < report["history"][0]["dev_loss"]
+
+
+def test_physical_targets_and_domains(cfg, tmp_path):
+    item = dict(id="a", video="data.npy", split="test", domain="camera", answer="NO", truth=dict(speed=2.5))
+    manifest = Path(cfg["data"]["manifest"])
+    manifest.write_text(json.dumps(item))
+    assert rows(cfg)[0]["truth"] == dict(speed=2.5)
+    for bad in (float("nan"), float("inf"), True, "2"):
+        item["truth"]["speed"] = bad
+        manifest.write_text(json.dumps(item))
+        with pytest.raises(ValueError, match="continuous"):
+            rows(cfg)
+
+
+def test_continuous_readouts_match_primal():
+    from sklearn.linear_model import Ridge
+    from sklearn.preprocessing import StandardScaler
+
+    from walllab.flow import ridge_apply, ridge_fit
+
+    rng = np.random.default_rng(22)
+    x = rng.normal(size=(20, 3, 2, 14))
+    x[:, :, :, 0] = 3
+    y = rng.normal(size=(20, 4))
+    weights, offset = ridge_fit(x[:14], y[:14], 0.75)
+    pred = ridge_apply(x[14:], weights, offset)
+    for i, j in np.ndindex((3, 2)):
+        scaler = StandardScaler().fit(x[:14, i, j])
+        ridge = Ridge(alpha=0.75).fit(scaler.transform(x[:14, i, j]), y[:14])
+        assert np.allclose(ridge.predict(scaler.transform(x[14:, i, j])), pred[:, i, j], atol=1e-5)
+
+
+def test_grouped_behavior_and_same_class_quartet(cfg):
+    from walllab.evaluation import behavior, cluster_interval
+
+    records = []
+    pred = []
+    for split in ["dev", "test"]:
+        for i in range(4):
+            item = dict(
+                id=f"{split}-{i}",
+                group=split,
+                split=split,
+                domain="shift",
+                answer="YES" if i in (0, 3) else "NO",
+                strength=0,
+                pad=["NEAR", "FAR"][i % 2],
+                truth=dict(restitution=[0.15, 0.30][i // 2]),
+            )
+            records.append(item)
+            for v in cfg["data"]["views"]:
+                m = 1 if item["answer"] == "YES" else -1
+                pred.append(dict(id=item["id"], view=v, margin=m, logits=[m, 0], text=item["answer"]))
+    result = behavior(cfg, records, pred)
+    assert result["domains"]["shift"]["all"]["raw"]["all_four"] == 1
+    assert cluster_interval([1, 0, 1, 0], [1, 1, 2, 2], 100, 0) == [0.5, 0.5]
+
+
+def test_readout_archive_and_frozen_replay(cfg, tmp_path):
+    from walllab.config import file_sha, read
+    from walllab.flow import flow_report
+
+    cfg["analysis"].update(view="all", continuous=["height"], probe_layers=[0], bootstrap=100)
+    records = []
+    for g in ["train", "dev", "test"]:
+        for i in range(2):
+            records.append(
+                dict(id=g + str(i), group=g, answer=cfg["answers"][i], split=g, truth=dict(height=1 + i))
+            )
+    run = dict(config=cfg, model={}, pixels={}, records=records)
+    run["key"] = digest(run)
+    write(tmp_path / "run.json", run)
+    for j, g in enumerate(["train", "dev", "test"]):
+        tasks = []
+        for i in range(2):
+            for v in ["all"] if g == "train" else ["all", "hidden"]:
+                tasks.append(
+                    dict(
+                        id=g + str(i),
+                        input_sha="q",
+                        pixel_sha=f"{g}-{i}",
+                        answer_ids=[7, 8],
+                        view=v,
+                        index=i,
+                        logits=[1 - i, i],
+                        margin=1 - 2 * i,
+                        text=cfg["answers"][i],
+                    )
+                )
+        path = tmp_path / f"{j}.npy"
+        np.save(path, np.array([[[[0.0, 1.0]]], [[[1.0, 0.0]]]]))
+        write(
+            tmp_path / f"{j}.json",
+            dict(group=g, key=run["key"], regions=["last"], tasks=tasks, sha256=file_sha(path)),
+        )
+    flow_report(tmp_path)
+    report = read(tmp_path / "report.json")
+    assert replay(tmp_path) == report["behavior"]
+    assert compare(tmp_path, tmp_path)["all"]["raw"] == 0
+    assert len(report["readouts"]) == 4 and report["readouts"][0]["accuracy"] == [[1]]
+    flow_report(tmp_path, tmp_path / "readouts.npz")
+    assert report == read(tmp_path / "report.json")
+    path.write_bytes(b"broken")
+    with pytest.raises(ValueError, match="receipt"):
+        flow_report(tmp_path)
+
+
+def test_cluster_significance():
+    from walllab.evaluation import holm, sign_probability
+
+    assert sign_probability([2, 2, 2, 0]) == 0.125
+    assert sign_probability([0, 0, 0]) == 1
+    assert sign_probability([2, -2]) == 0.75
+    assert np.allclose(holm([0.07, 0.01, 0.08]), [0.14, 0.03, 0.14])

@@ -23,7 +23,7 @@ def rows(c):
         need(
             {"id", "split", "video", "answer"}
             <= r.keys()
-            <= set("id split video answer frames group strength pad prompt target".split()),
+            <= set("id split video answer frames group strength pad prompt target domain truth".split()),
             "invalid manifest fields",
         )
         need(r["split"] in ("train", "dev", "test") and r["answer"] in c["answers"], "invalid split or label")
@@ -34,6 +34,14 @@ def rows(c):
             need(r["pad"] in ["NEAR", "FAR"], "invalid pad")
         if "group" in r:
             need(isinstance(r["group"], (str, int)) and str(r["group"]), "invalid group")
+        if "domain" in r:
+            need(isinstance(r["domain"], str) and r["domain"], "invalid domain")
+        if "truth" in r:
+            need(
+                isinstance(r["truth"], dict)
+                and all(type(v) in (float, int) and np.isfinite(v) for v in r["truth"].values()),
+                "invalid continuous targets",
+            )
         ids.add(r["id"])
         r["video"] = str((path.parent / r["video"]).resolve())
         for key in ("group", "video"):

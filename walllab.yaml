@@ -26,7 +26,7 @@ prompt: >-
 answers: ["YES", "NO"]
 inference:
   generate: true
-  max_new_tokens: 16
+  max_new_tokens: 1  # flow 只读取首词，run 可按需增加
   calibrate: true
 training:
   view: middle_hidden
@@ -41,6 +41,9 @@ training:
   modules: [q_proj, k_proj, v_proj, o_proj]
 analysis:
   view: middle_hidden
+  batch_size: 4
+  bootstrap: 10000
+  continuous: []
   probe_layers: [4, 16, 30]
   ridge: 1.0
   patch_layers: [16]

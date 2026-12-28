@@ -138,3 +138,19 @@ def test_factorial_and_probe(tmp_path):
     np.save(path, x)
     with pytest.raises(ValueError, match="factor changes"):
         groups(c, records)
+
+
+def test_pooled_batch_matches_individual_hooks():
+    from walllab.flow import pooled_forward
+
+    model = Toy().eval()
+    feed = dict(input_ids=torch.tensor([[1, 2, 3], [2, 3, 4]]))
+    regions = dict(early=[0, 1], last=[2])
+    logits, h = pooled_forward(model, feed, regions, [0, 1])
+    for i in range(2):
+        pair, features, _ = prefill(
+            model, dict(input_ids=feed["input_ids"][i : i + 1]), [0, 1], regions, [0, 1]
+        )
+        assert logits[i].tolist() == pair
+        assert torch.equal(h[i], torch.stack(list(features.values())))
+    assert not any(layer._forward_hooks for layer in model.layers)

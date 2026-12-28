@@ -13,6 +13,10 @@ from .model import Qwen, model_receipt, prepare
 
 def execute(args):
     cmd = args.command
+    if cmd == "flow-report":
+        from .flow import flow_report
+
+        return flow_report(args.run, args.frozen)
     if cmd == "compare":
         return compare(args.left, args.right)
     if cmd == "evaluate":
@@ -29,6 +33,10 @@ def execute(args):
             * (counts.get("test", 0) + counts.get("dev", 0) * c["inference"]["calibrate"]),
         )
     hashes = audit(c, records)
+    if cmd == "flow":
+        from .flow import collect
+
+        return collect(c, records, hashes)
     m = c["model"]
     if cmd in ("run", "analyze"):
         need("test" in counts, "missing test split")
@@ -117,11 +125,15 @@ def main():
         check="verify inputs and processor on CPU",
         run="predict and score",
         analyze="probe and intervene",
+        flow="collect matched first-token decisions and hidden states",
         train="fit and save adapters",
         **{"dry-run": "check one backward pass without updating weights"},
     ).items():
         sub.add_parser(name, help=help_text).add_argument("--config", type=Path, default=Path("walllab.yaml"))
     sub.add_parser("evaluate", help="recompute metrics offline").add_argument("run", type=Path)
+    report = sub.add_parser("flow-report", help="fit or reuse frozen linear readouts from a flow archive")
+    report.add_argument("run", type=Path)
+    report.add_argument("--frozen", type=Path)
     pair = sub.add_parser("compare", help="right minus left accuracy on identical inputs")
     for name in ["left", "right"]:
         pair.add_argument(name, type=Path)
