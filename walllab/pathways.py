@@ -54,6 +54,8 @@ def features(engine, c, block, primary):
 def run(c, records, hashes, folder, fit_only):
     need("pathway" in c, "configure pathway first")
     p, g, m = c["pathway"], c["mapping"], c["model"]
+    need(all("cluster" in row and "domain" in row for row in records), "pathways require cluster and domain")
+    need(any(row["split"] == "train" for row in records), "missing training split")
     order = quartet_indices(records, g["factor"], c["answers"][0]).ravel()
     records = [records[i] for i in order]
     groups = [records[i : i + 4] for i in range(0, len(records), 4)]
@@ -82,6 +84,17 @@ def run(c, records, hashes, folder, fit_only):
             for r in block
         },
     )
+    reference = Path(p["reference"])
+    receipt = reference.parent / "receipt.json"
+    if receipt.is_file():
+        manifest = read(receipt)
+        source = reference.parent / "run.json"
+        need(
+            manifest.get(reference.name) == plan["reference"]
+            and manifest.get("run.json") == file_sha(source)
+            and read(source)["model"] == plan["model"],
+            "incompatible reference readout",
+        )
     key = digest(plan)
     tag = folder / "plan.json"
     if tag.exists():

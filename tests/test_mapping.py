@@ -153,3 +153,18 @@ def test_object_edges_pair_time_and_union_quartet():
     assert (n, q) == (2, 1)
     assert (causal & ~mask).nonzero().tolist() == [[6, 0], [6, 3]]
     assert (causal & ~bg).nonzero().tolist() == [[6, 1], [6, 2]]
+
+
+def test_pathway_cache_rejects_changed_inputs_or_outputs(tmp_path):
+    from walllab.pathways import cached
+
+    def compute():
+        return dict(values=np.ones((2, 2)))
+
+    result = cached(tmp_path, "case", "a", compute)
+    assert result["values"].shape == (2, 2)
+    with pytest.raises(ValueError, match="stale"):
+        cached(tmp_path, "case", "b", compute)
+    (tmp_path / "case.npz").write_bytes(b"corrupt")
+    with pytest.raises(ValueError, match="stale"):
+        cached(tmp_path, "case", "a", compute)
