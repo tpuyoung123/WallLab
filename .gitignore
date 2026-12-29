@@ -16,7 +16,7 @@ dist/
 # Only the editable template belongs in Git.
 *.yaml
 *.yml
-!/walllab.yaml
+!/config/walllab.yaml
 
 *.npz
 *.jsonl

@@ -41,9 +41,73 @@ class Loader(yaml.SafeLoader):
         return result
 
 
-def load(path):
+CONFIG_DIR = Path(__file__).resolve().parents[1] / "config"
+TASKS = {
+    "resolve": "show the selected task and absolute paths",
+    "plan": "count examples and inference calls",
+    "check": "verify inputs and processor on CPU",
+    "run": "predict and score",
+    "evaluate": "recompute metrics offline",
+    "compare": "right minus left accuracy on identical inputs",
+    "train": "fit and save adapters",
+    "dry-run": "check one backward pass without updating weights",
+    "analyze": "probe and intervene",
+    "flow": "collect matched decisions and hidden states",
+    "flow-report": "fit or reuse frozen linear readouts",
+    "scan": "scan matched attention windows",
+    "scan-confirm": "confirm a development window on test",
+    "scan-report": "replay scan statistics",
+}
+
+
+def config_path(name):
+    path = Path(name)
+    if path.suffix == "":
+        path = path.with_suffix(".yaml")
+    need(path.suffix in (".yaml", ".yml"), "expected a YAML file")
+    if not path.is_absolute():
+        if path.parts[0] == "config":
+            path = Path(*path.parts[1:])
+        path = CONFIG_DIR / path
+    path = path.resolve()
+    need(
+        path.is_relative_to(CONFIG_DIR.resolve()) and path.is_file(), f"select a YAML file under {CONFIG_DIR}"
+    )
+    return path
+
+
+def load_task(path):
+    """Read one file once. Task routing is excluded from the scientific run key."""
     path = Path(path).resolve()
-    c = yaml.load(path.read_text(), Loader=Loader)
+    c = yaml.load(path.read_text(encoding="utf-8"), Loader=Loader)
+    need(isinstance(c, dict), "expected one configuration mapping")
+    task = c.pop("task", None)
+    need(isinstance(task, str) and task in TASKS, "invalid task")
+    r = c.pop("replay", None)
+    need(
+        isinstance(r, dict) and set(r) == {"evaluate", "compare", "frozen", "scan"}, "invalid replay settings"
+    )
+    need(r["evaluate"] in ("run", "flow") and r["scan"] in ("scan", "confirmation"), "invalid replay stage")
+    pair = r["compare"]
+    need(
+        isinstance(pair, list)
+        and len(pair) in (0, 2)
+        and all(isinstance(x, str) and x.strip() for x in pair),
+        "invalid comparison directories",
+    )
+    r["compare"] = [str((path.parent / x).resolve()) for x in pair]
+    frozen = r["frozen"]
+    need(isinstance(frozen, bool) or isinstance(frozen, str) and frozen.strip(), "invalid frozen readout")
+    if isinstance(frozen, str):
+        r["frozen"] = str((path.parent / frozen).resolve())
+    return task, r, experiment(c, path)
+
+
+def load(path):
+    return load_task(path)[2]
+
+
+def experiment(c, path):
     fields = {
         "": "output seed model data prompt answers inference training analysis",
         "model": "path adapter min_free_gib reserve_gib",
@@ -52,6 +116,11 @@ def load(path):
         "training": "view epochs accumulation learning_rate weight_decay clip_norm rank alpha dropout modules",
         "analysis": "view batch_size bootstrap continuous probe_layers ridge patch_layers patch_regions knockout_layers target",
     }
+    if isinstance(c, dict) and "mapping" in c:
+        fields[""] += " mapping"
+        fields["mapping"] = (
+            "enabled factor segments keywords transfers paths split domains window stride distance_bin tolerance precision"
+        )
     for k, keys in fields.items():
         section = c[k] if k else c
         need(
@@ -145,6 +214,57 @@ def load(path):
     source, sep, dest = a["target"].partition("-to-")
     regions = {"early", "middle", "late", "question", "last", "video"}
     need(sep and source in regions and dest in regions and source != dest, "invalid attention target")
+    if "mapping" in c:
+        g = c["mapping"]
+        need(type(g["enabled"]) is bool, "invalid mapping flag")
+        need(isinstance(g["factor"], str) and g["factor"].isidentifier(), "invalid factor")
+        need(
+            g["split"] in ("dev", "test")
+            and isinstance(g["domains"], list)
+            and all(isinstance(v, str) and v for v in g["domains"]),
+            "invalid scan sample",
+        )
+        need(g["precision"] in ("float32", "bfloat16") and positive(g["tolerance"]), "invalid scan precision")
+        need(
+            all(type(g[k]) is int and g[k] > 0 for k in ("window", "stride", "distance_bin"))
+            and g["stride"] <= g["window"],
+            "invalid window",
+        )
+        for key in ["segments", "keywords"]:
+            need(isinstance(g[key], dict), "invalid mapping regions")
+            for name, values in g[key].items():
+                need(
+                    isinstance(name, str) and name.isidentifier() and name not in regions,
+                    "invalid region name",
+                )
+                regions.add(name)
+                if key == "segments":
+                    need(
+                        (interval(values) if g["enabled"] else indices(values) and len(values) == 2),
+                        "invalid segment",
+                    )
+                else:
+                    need(
+                        isinstance(values, list)
+                        and values
+                        and all(isinstance(x, str) and x.strip() for x in values),
+                        "invalid keywords",
+                    )
+        need(
+            isinstance(g["paths"], list)
+            and g["paths"]
+            and all(isinstance(v, str) and len(v.split("-to-")) == 2 for v in g["paths"])
+            and len(set(g["paths"])) == len(g["paths"]),
+            "invalid scan paths",
+        )
+        need(
+            isinstance(g["transfers"], list)
+            and all(isinstance(v, list) and len(v) == 2 for v in g["transfers"]),
+            "invalid transfers",
+        )
+        for src, dst in [v.split("-to-") for v in g["paths"]] + g["transfers"]:
+            need(src in regions and dst in regions and src != dst, "unknown region pair")
+        need(all("video" not in v for v in g["transfers"]), "video is a mask alias")
     for section, key in [(c, "output"), (m, "path"), (d, "manifest"), (m, "adapter")]:
         if key == "adapter" and section[key] is None:
             continue

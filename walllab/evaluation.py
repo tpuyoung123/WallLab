@@ -28,7 +28,12 @@ def fit(dev, labels):
     return max(candidates, key=key)
 
 
-def metrics(rows, predictions):
+def quartet_factor(c):
+    g = c.get("mapping", {})
+    return g["factor"] if g.get("enabled") else "restitution"
+
+
+def metrics(rows, predictions, factor="restitution"):
     correct = []
     groups = defaultdict(list)
     pads = defaultdict(list)
@@ -41,7 +46,7 @@ def metrics(rows, predictions):
             groups[r["group"]].append((r, ok))
     full = []
     for group in groups.values():
-        cells = {(r.get("truth", {}).get("restitution", r.get("strength")), r.get("pad")) for r, _ in group}
+        cells = {(r.get("truth", {}).get(factor, r.get("strength")), r.get("pad")) for r, _ in group}
         levels = {s for s, _ in cells}
         if (
             len(group) == 4
@@ -89,7 +94,9 @@ def evaluate(c, records, pred):
             methods["calibrated"] = [labels[int(r["margin"] < result["threshold"])] for r in test]
         if settings["generate"]:
             methods["generated"] = [generated(r["text"], labels) for r in test]
-        result.setdefault("views", {})[v] = {k: metrics(test, x) for k, x in methods.items()}
+        result.setdefault("views", {})[v] = {
+            k: metrics(test, x, quartet_factor(c)) for k, x in methods.items()
+        }
     return result
 
 
@@ -183,7 +190,7 @@ def behavior(c, records, pred):
         for name, predictions in methods.items():
             correct = [r["answer"] == p for r, p in zip(block, predictions, strict=True)]
             out[name] = dict(
-                **metrics(block, predictions),
+                **metrics(block, predictions, quartet_factor(c)),
                 positive_rate=predictions.count(labels[0]) / len(block),
                 ci=cluster_interval(correct, groups, c["analysis"]["bootstrap"], c["seed"]),
             )

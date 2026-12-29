@@ -1,13 +1,19 @@
 # 所有路径相对本文件。每次正式实验请指定新的输出目录。
-output: outputs/experiment
+task: plan
+replay:
+  evaluate: run  # run 或 flow
+  compare: []  # 填写两个相对本文件的结果目录，先左后右
+  frozen: false  # true 复用 output/flow/readouts.npz，也可填写权重文件路径
+  scan: scan  # scan 或 confirmation
+output: ../outputs/experiment
 seed: 42
 model:
-  path: ../models/Qwen3-VL-4B-Instruct
+  path: ../../models/Qwen3-VL-4B-Instruct
   adapter: null
   min_free_gib: 16
   reserve_gib: 4
 data:
-  manifest: ../data/walllab/manifest.jsonl
+  manifest: ../../data/walllab/manifest.jsonl
   fps: 150
   frames: [0, 3, 6, 9, 12, 14, 16, 18, 21, 25, 30, 36, 43, 52, 65, 81, 90, 100, 110, 120, 130, 140, 150, 160, 180, 183, 186, 189, 192, 194, 196, 198]
   # 分段和遮挡范围按抽帧后的槽位计，左闭右开。
@@ -50,3 +56,23 @@ analysis:
   patch_regions: [early, late]
   knockout_layers: [16]
   target: video-to-last
+# 可选的信息流分析。启用时需在清单 truth 内提供二值四格行变量。
+mapping:
+  enabled: false
+  factor: range_far
+  segments:
+    before: [0, 8]
+    event: [8, 14]
+    after: [14, 16]
+  keywords:
+    motion: [ball, rebounds]
+    contact: [land, pad]
+  transfers: [[early, late], [early, question], [early, last], [late, last]]
+  paths: [before-to-after, event-to-after, after-to-late, early-to-middle, middle-to-late, after-to-motion, after-to-contact, late-to-contact, after-to-last, late-to-last, contact-to-last]
+  split: dev
+  domains: []
+  window: 4
+  stride: 4
+  distance_bin: 384
+  tolerance: 0.001
+  precision: float32

@@ -336,3 +336,33 @@ def control_edges(causal, allowed, seed, bin_width=None):
             out[q, choices[:count]] = False
     need(torch.equal(out.sum(1), allowed.sum(1)) and out.diagonal().all(), "control count mismatch")
     return out
+
+
+def mapped_regions(proc, feed, prompt, c):
+    """Use actual temporal patch IDs and prompt offsets, never template tokens."""
+    import re
+
+    result = positions(proc, feed, prompt, c["data"]["cuts"])
+    g = c.get("mapping", {})
+    if not g.get("enabled"):
+        return result
+    flat = result["early"] + result["middle"] + result["late"]
+    blocks = np.array(flat).reshape(len(c["data"]["frames"]) // 2, -1)
+    for name, (a, b) in g["segments"].items():
+        result[name] = blocks[a // 2 : b // 2].flatten().tolist()
+    tok = proc.tokenizer(prompt, add_special_tokens=False, return_offsets_mapping=True)
+    need(tok["input_ids"] == feed.input_ids[0, result["question"]].tolist(), "prompt offsets mismatch")
+    for name, words in g["keywords"].items():
+        indices = set()
+        for word in words:
+            matches = list(re.finditer(r"(?<!\w)" + re.escape(word) + r"(?!\w)", prompt, re.I))
+            need(matches, f"keyword not found: {word}")
+            for match in matches:
+                indices.update(
+                    j
+                    for j, (a, b) in enumerate(tok["offset_mapping"])
+                    if a < match.end() and b > match.start()
+                )
+        need(indices, "empty keyword group")
+        result[name] = [result["question"][j] for j in sorted(indices)]
+    return result

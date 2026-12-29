@@ -17,7 +17,7 @@ ROOT = Path(__file__).resolve().parents[1]
 
 @pytest.fixture
 def cfg(tmp_path):
-    c = load(ROOT / "walllab.yaml")
+    c = load(ROOT / "config" / "walllab.yaml")
     c["data"].update(
         manifest=str(tmp_path / "rows.jsonl"),
         frames=list(range(6)),
@@ -40,7 +40,7 @@ def cfg(tmp_path):
     ],
 )
 def test_reject_unknown_and_invalid(tmp_path, change):
-    c = yaml.safe_load((ROOT / "walllab.yaml").read_text())
+    c = yaml.safe_load((ROOT / "config" / "walllab.yaml").read_text())
     for k, v in change.items():
         if isinstance(v, dict) and v:
             c[k].update(v)
@@ -54,9 +54,9 @@ def test_reject_unknown_and_invalid(tmp_path, change):
 
 def test_one_document_and_relative_paths(tmp_path):
     path = tmp_path / "config.yaml"
-    path.write_text((ROOT / "walllab.yaml").read_text())
+    path.write_text((ROOT / "config" / "walllab.yaml").read_text())
     c = load(path)
-    assert Path(c["output"]).is_relative_to(tmp_path)
+    assert Path(c["output"]) == (tmp_path / "../outputs/experiment").resolve()
     path.write_text(path.read_text() + "\nseed: 2\n")
     with pytest.raises(ValueError, match="duplicate"):
         load(path)
@@ -317,7 +317,7 @@ def test_cluster_significance():
 
 
 def test_masked_partial_patch_and_cluster(tmp_path):
-    c = yaml.safe_load((ROOT / "walllab.yaml").read_text())
+    c = yaml.safe_load((ROOT / "config" / "walllab.yaml").read_text())
     c["data"]["views"]["single"] = [[0, 15], [16, 24]]
     c["data"]["manifest"] = "data.jsonl"
     p = tmp_path / "sample.yaml"
@@ -338,3 +338,34 @@ def test_masked_partial_patch_and_cluster(tmp_path):
     p.write_text(yaml.safe_dump(c))
     with pytest.raises(ValueError, match="invalid views"):
         load(p)
+
+
+def test_single_file_routing(monkeypatch, tmp_path):
+    from walllab import config
+    from walllab.__main__ import execute
+
+    monkeypatch.setattr(config, "CONFIG_DIR", tmp_path)
+    raw = yaml.safe_load((ROOT / "config/walllab.yaml").read_text())
+    path = tmp_path / "experiment.yaml"
+    raw["task"] = "resolve"
+    path.write_text(yaml.safe_dump(raw))
+    assert config.config_path("experiment") == config.config_path("config/experiment.yaml") == path
+    original = load(path)
+    assert execute(SimpleNamespace(config="experiment", command=None))["task"] == "resolve"
+    raw["task"] = "compare"
+    raw["replay"].update(compare=["a", "b"], frozen="weights.npz")
+    path.write_text(yaml.safe_dump(raw))
+    assert original == load(path)
+    monkeypatch.setattr("walllab.__main__.compare", lambda a, b: (a, b))
+    assert execute(SimpleNamespace(config="experiment", command=None)) == (tmp_path / "a", tmp_path / "b")
+    monkeypatch.setattr("walllab.flow.flow_report", lambda folder, w: (folder, w))
+    assert execute(SimpleNamespace(config="experiment", command="flow-report")) == (
+        Path(original["output"]) / "flow",
+        tmp_path / "weights.npz",
+    )
+    with pytest.raises(ValueError):
+        config.config_path(ROOT / "config/walllab.yaml")
+    raw["replay"]["compare"] = ["a"]
+    path.write_text(yaml.safe_dump(raw))
+    with pytest.raises(ValueError):
+        load(path)

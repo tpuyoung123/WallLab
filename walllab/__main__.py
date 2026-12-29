@@ -5,25 +5,34 @@ import json
 from collections import Counter
 from pathlib import Path
 
-from .config import digest, load, need, write
+from .config import TASKS, config_path, digest, load_task, need, write
 from .data import audit, rows
 from .evaluation import compare, evaluate, infer, replay
 from .model import Qwen, model_receipt, prepare
 
 
 def execute(args):
-    cmd = args.command
+    task, options, c = load_task(config_path(args.config))
+    cmd = args.command or task
+    output = Path(c["output"])
+    if cmd == "resolve":
+        return dict(task=task, replay=options, **c)
+    if cmd == "scan-report":
+        from .scan import scan_report
+
+        return scan_report(output / options["scan"])
+    frozen = options["frozen"]
+    weights = Path(frozen) if isinstance(frozen, str) else output / "flow" / "readouts.npz"
     if cmd == "flow-report":
         from .flow import flow_report
 
-        return flow_report(args.run, args.frozen)
+        folder = output / "flow"
+        return flow_report(folder, weights if frozen else None)
     if cmd == "compare":
-        return compare(args.left, args.right)
+        need(len(options["compare"]) == 2, "set replay.compare to two result directories")
+        return compare(*map(Path, options["compare"]))
     if cmd == "evaluate":
-        return replay(args.run)
-    c = load(args.config)
-    if cmd == "resolve":
-        return c
+        return replay(output / options["evaluate"])
     records = rows(c)
     counts = dict(Counter(r["split"] for r in records))
     if cmd == "plan":
@@ -33,6 +42,16 @@ def execute(args):
             * (counts.get("test", 0) + counts.get("dev", 0) * c["inference"]["calibrate"]),
         )
     hashes = audit(c, records)
+    if cmd in ("scan", "scan-confirm"):
+        import fcntl
+
+        from .scan import scan
+
+        folder = Path(c["output"]) / ("confirmation" if cmd == "scan-confirm" else "scan")
+        folder.mkdir(parents=True, exist_ok=True)
+        with (folder / ".lock").open("a") as lock:
+            fcntl.flock(lock, fcntl.LOCK_EX)
+            return scan(c, records, hashes, confirm=cmd == "scan-confirm", readouts=weights)
     if cmd == "flow":
         from .flow import collect
 
@@ -57,7 +76,7 @@ def execute(args):
     if cmd == "check":
         from transformers import AutoConfig, AutoProcessor
 
-        from .mechanism import positions
+        from .mechanism import mapped_regions
         from .training import supervised
 
         a = c["analysis"]
@@ -77,7 +96,7 @@ def execute(args):
         proc = AutoProcessor.from_pretrained(m["path"], local_files_only=True)
         for r in records:
             feed, _ = prepare(proc, c, r, c["analysis"]["view"])
-            positions(proc, feed, r["prompt"], c["data"]["cuts"])
+            mapped_regions(proc, feed, r["prompt"], c)
             if r["split"] != "test":
                 supervised(proc, c, r)
         return dict(
@@ -118,25 +137,10 @@ def execute(args):
 
 def main():
     parser = argparse.ArgumentParser(prog="python -m walllab")
-    sub = parser.add_subparsers(dest="command", required=True)
-    for name, help_text in dict(
-        resolve="show resolved configuration",
-        plan="count examples and inference calls",
-        check="verify inputs and processor on CPU",
-        run="predict and score",
-        analyze="probe and intervene",
-        flow="collect matched first-token decisions and hidden states",
-        train="fit and save adapters",
-        **{"dry-run": "check one backward pass without updating weights"},
-    ).items():
-        sub.add_parser(name, help=help_text).add_argument("--config", type=Path, default=Path("walllab.yaml"))
-    sub.add_parser("evaluate", help="recompute metrics offline").add_argument("run", type=Path)
-    report = sub.add_parser("flow-report", help="fit or reuse frozen linear readouts from a flow archive")
-    report.add_argument("run", type=Path)
-    report.add_argument("--frozen", type=Path)
-    pair = sub.add_parser("compare", help="right minus left accuracy on identical inputs")
-    for name in ["left", "right"]:
-        pair.add_argument(name, type=Path)
+    parser.add_argument("command", nargs="?", choices=TASKS, help="optional override for YAML task")
+    parser.add_argument("--config", default="walllab.yaml", help="single file under config/ (name or path)")
+    parser.epilog = "\n".join(f"{name}: {help_text}" for name, help_text in TASKS.items())
+    parser.formatter_class = argparse.RawDescriptionHelpFormatter
     print(json.dumps(execute(parser.parse_args()), ensure_ascii=False, indent=2, allow_nan=False))
 
 
