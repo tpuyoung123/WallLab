@@ -91,6 +91,19 @@ def test_qwen_prefix_replay_with_visual_injection():
     torch.testing.assert_close(a, c)
     torch.testing.assert_close(b, d)
     assert not torch.equal(y, b)
+    original = replay.inputs[2][0][:, [2, 3]].clone()
+    _, score = replay.replay((2, 4), replay.causal, 2, patch=([2, 3], original))
+    torch.testing.assert_close(score, y)
+    captured = []
+    _, swap = replay.replay(
+        (2, 4), mask, 2, patch=([2, 3], -original), capture=lambda i, h: captured.append(i)
+    )
+    _, reference = replay.replay((2, 4), mask, 0, patch=([2, 3], -original))
+    torch.testing.assert_close(swap, reference)
+    assert captured == [2, 3] and not torch.equal(swap, y)
+    assert torch.equal(original, replay.inputs[2][0][:, [2, 3]])
+    with pytest.raises(ValueError):
+        replay.replay((2, 4), mask, 4, patch=([2, 3], original))
     assert not any(layer._forward_pre_hooks for layer in replay.lm.layers)
 
 
@@ -107,3 +120,36 @@ def test_nominate_uses_worst_control_and_covers_window():
     assert z["windows"] == [[4, 8], [4, 6], [5, 7], [6, 8], [4, 5], [5, 6], [6, 7], [7, 8]]
     with pytest.raises(ValueError):
         nominate(dict(effects=rows[:-1]))
+
+
+def test_path_retention_preserves_unstudied_edges():
+    from walllab.pathways import alternatives, block_edges
+
+    reg = dict(before=[0, 1, 2], event=[3, 4], after=[6, 7])
+    p = dict(other="before", source="event", destination="after")
+    causal = torch.ones(9, 9, dtype=torch.bool).tril()
+    variants = alternatives(reg, p, causal, np.random.default_rng(4))
+    remove = block_edges(causal, reg["event"], reg["after"])
+    assert torch.equal(remove.sum(1), variants["random_remove"].sum(1))
+    assert torch.equal(variants["keep"].sum(1), variants["random_keep"].sum(1))
+    assert torch.equal(variants["keep"] | remove, causal)
+    assert torch.equal(variants["random_keep"] | variants["random_remove"], causal)
+    for mask in variants.values():
+        assert torch.equal(mask[:, 5:], causal[:, 5:])
+        assert torch.equal(mask[:6], causal[:6])
+    with pytest.raises(ValueError):
+        block_edges(causal, [5], [4])
+
+
+def test_object_edges_pair_time_and_union_quartet():
+    from walllab.pathways import object_paths
+
+    reg = dict(early=list(range(8)), middle=[], late=[], event=list(range(4)), after=list(range(4, 8)))
+    p = dict(objects={"ball": 1}, routes=["event.ball>after.ball"])
+    roi = np.zeros((4, 4, 4, 4), dtype=np.uint8)
+    roi[0, 0, 0, 0] = roi[1, 1, 3, 3] = roi[3, 3, 3, 1] = 1
+    causal = torch.ones(8, 8, dtype=torch.bool).tril()
+    [(_, mask, bg, n, q)] = list(object_paths(reg, p, causal, roi, (2, 4, 4), 2, np.random.default_rng(1)))
+    assert (n, q) == (2, 1)
+    assert (causal & ~mask).nonzero().tolist() == [[6, 0], [6, 3]]
+    assert (causal & ~bg).nonzero().tolist() == [[6, 1], [6, 2]]

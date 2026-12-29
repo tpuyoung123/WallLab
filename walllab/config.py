@@ -43,6 +43,8 @@ class Loader(yaml.SafeLoader):
 
 CONFIG_DIR = Path(__file__).resolve().parents[1] / "config"
 TASKS = {
+    "pathway-fit": "collect matched states and fit training-only readouts",
+    "pathways": "test residual swaps, edge retention and object paths",
     "resolve": "show the selected task and absolute paths",
     "plan": "count examples and inference calls",
     "check": "verify inputs and processor on CPU",
@@ -120,6 +122,11 @@ def experiment(c, path):
         fields[""] += " mapping"
         fields["mapping"] = (
             "enabled factor segments keywords transfers paths split domains window stride distance_bin tolerance precision"
+        )
+    if isinstance(c, dict) and "pathway" in c:
+        fields[""] += " pathway"
+        fields["pathway"] = (
+            "window pool_layer last_layer source destination other alternate roi_dir objects routes reference"
         )
     for k, keys in fields.items():
         section = c[k] if k else c
@@ -214,6 +221,18 @@ def experiment(c, path):
     source, sep, dest = a["target"].partition("-to-")
     regions = {"early", "middle", "late", "question", "last", "video"}
     need(sep and source in regions and dest in regions and source != dest, "invalid attention target")
+    if "pathway" in c:
+        p = c["pathway"]
+        need(
+            "mapping" in c
+            and indices(p["window"])
+            and len(p["window"]) == 2
+            and all(type(p[k]) is int and p[k] >= p["window"][1] - 1 for k in ("pool_layer", "last_layer")),
+            "invalid pathway window",
+        )
+        for k in ("roi_dir", "reference"):
+            need(isinstance(p[k], str) and p[k].strip(), "invalid pathway input")
+            p[k] = str((path.parent / p[k]).resolve())
     if "mapping" in c:
         g = c["mapping"]
         need(type(g["enabled"]) is bool, "invalid mapping flag")
@@ -265,6 +284,53 @@ def experiment(c, path):
         for src, dst in [v.split("-to-") for v in g["paths"]] + g["transfers"]:
             need(src in regions and dst in regions and src != dst, "unknown region pair")
         need(all("video" not in v for v in g["transfers"]), "video is a mask alias")
+        if "pathway" in c:
+            need(
+                g["enabled"]
+                and len(g["domains"]) == 1
+                and isinstance(p["alternate"], str)
+                and p["alternate"]
+                and p["alternate"] not in g["domains"],
+                "invalid pathway domains",
+            )
+            seg = g["segments"]
+            src, dst, other = [p[k] for k in ("source", "destination", "other")]
+            need(
+                all(v in seg for v in (src, dst, other))
+                and seg[other][1] <= seg[src][0]
+                and seg[src][1] <= seg[dst][0],
+                "unordered pathway segments",
+            )
+            objects = p["objects"]
+            need(
+                isinstance(objects, dict)
+                and objects
+                and all(
+                    isinstance(k, str) and k.isidentifier() and type(v) is int and v > 0
+                    for k, v in objects.items()
+                )
+                and len(set(objects.values())) == len(objects),
+                "invalid object labels",
+            )
+            routes = p["routes"]
+            need(
+                isinstance(routes, list)
+                and routes
+                and all(isinstance(x, str) and x.count(">") == 1 for x in routes)
+                and len(routes) == len(set(routes)),
+                "invalid object routes",
+            )
+            for route in routes:
+                for j, spec in enumerate(route.split(">")):
+                    region, dot, obj = spec.partition(".")
+                    need(
+                        region in regions - {"video"}
+                        and (
+                            (not dot and j == 1)
+                            or (obj in objects and region in set(seg) | {"early", "middle", "late"})
+                        ),
+                        "invalid object endpoint",
+                    )
     for section, key in [(c, "output"), (m, "path"), (d, "manifest"), (m, "adapter")]:
         if key == "adapter" and section[key] is None:
             continue

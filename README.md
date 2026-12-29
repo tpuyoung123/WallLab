@@ -111,3 +111,12 @@ python -m walllab scan-report
 - `scan/*.npz` 中 `baseline` 的轴为层、四格、读数。读数先是两个候选 logit，再按 plan 中的目标名排列末位探针输出。`effects` 在这些轴之前增加路径、窗口、处理三个轴。处理顺序为目标阻断、低重叠对照、距离分箱对照。四格顺序为低档近垫、低档远垫、高档近垫、高档远垫。窗口编号为左闭右开。
 - `scan-report` 校验归档并按族进行单侧符号翻转，16 族以内穷举，更大样本按 `analysis.bootstrap` 次数随机抽样。每个模型内分对照做 Holm 校正，多模型联合推断需另行校正。`raw` 表示原生减目标阻断后的末层交互，`low` 和 `distance` 表示对应对照减目标。正值代表目标路径被阻断后关系信号下降。
 - `scan-confirm` 要求已有开发集扫描结果。按原始损失和两种净损失三者中的最小值最大化，选择单条路径与窗口，并在相同域的 test 中复核该窗口及其半宽和单层滑窗。平局按扫描顺序选择。即使开发集没有显著结果也会提名，提名本身没有显著性含义。确认结果与开发集分目录保存。
+
+## 反事实路径复核
+
+在同一份配置中启用 `mapping` 并填写模板底部的 `pathway`。用 `python -m walllab pathway-fit --config my_experiment` 单独提取和拟合，或用 `python -m walllab pathways --config my_experiment` 一次完成拟合和干预。两者共用 `output/pathways`，再次运行会验证配置、模型、像素、参考探针、分割文件及各组结果的摘要。更改设计后应换输出目录。
+
+- 按 cluster 划分 train、dev 和 test。每个评估族提供两个独立 group，分别属于 mapping.domains 指定的唯一主域和 pathway.alternate 指定的对照域。每个 group 是完整的落点 × 垫位四格，跨域保持同一垫位、落点类别与答案。主视图必须能看到干预源和目的区域。
+- window 使用从零计数、左闭右开的解码层编号。替换发生在首层输入，供体是同垫、相反落点的样本。删除只作用于窗口内从 source 到 destination 的注意力。保留实验在 source 与 other 的并集内比较，外部边不动。另有等范数置乱、同答案、邻窗和逐层对照。
+- roi_dir 下每条主测试输入必须有同名 ID 的 npz，内含与 RGB 时空对齐的整型 mask，背景为 0。按处理器的时空合并网格取四格并集，在相同时间片选择等量背景源。exclusive 只排除与其他物体共用的源词元。应预先确认每条路径均有独占源和足量背景。
+- reference 指向相同模型、相同目标顺序的 flow 读出存档，旧存档需保留相邻的 0.json 区域顺序。主读出器只用当前训练集重新拟合。fit 文件保存四格隐藏状态、首词和候选分数。trial 文件每个条件的前两列为候选分数，随后依次为 pool_layer 目的区域均值、该层末位、last_layer 末位以及该末位的参考读出，每组列名见 targets.json。drift、edges、counts 分别记录数值误差、边数与重叠、物体词元数量。

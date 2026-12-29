@@ -42,6 +42,16 @@ def execute(args):
             * (counts.get("test", 0) + counts.get("dev", 0) * c["inference"]["calibrate"]),
         )
     hashes = audit(c, records)
+    if cmd in ("pathway-fit", "pathways"):
+        import fcntl
+
+        from .pathways import run
+
+        folder = output / "pathways"
+        folder.mkdir(parents=True, exist_ok=True)
+        with (folder / ".lock").open("a") as lock:
+            fcntl.flock(lock, fcntl.LOCK_EX)
+            return run(c, records, hashes, folder, cmd == "pathway-fit")
     if cmd in ("scan", "scan-confirm"):
         import fcntl
 

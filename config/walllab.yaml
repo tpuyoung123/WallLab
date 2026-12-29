@@ -76,3 +76,18 @@ mapping:
   distance_bin: 384
   tolerance: 0.001
   precision: float32
+
+# 可选的路径复核。开启 mapping，将 split 设为 test，domains 设为 [primary]，
+# 并在清单中为每个测试族提供 primary 和 nuisance 两个四格。
+# pathway:
+#   window: [8, 12]
+#   pool_layer: 16
+#   last_layer: 30
+#   source: event
+#   destination: after
+#   other: before
+#   alternate: nuisance
+#   roi_dir: ../outputs/roi
+#   objects: {ball: 1, wall: 2, pad: 4}
+#   routes: [event.ball>after.ball, event.wall>after.ball, before.ball>after.ball, after.ball>late.pad, late.pad>contact]
+#   reference: ../outputs/reference/flow/readouts.npz

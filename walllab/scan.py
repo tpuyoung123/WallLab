@@ -77,7 +77,9 @@ class ScanReplay:
             for layer in self.lm.layers:
                 hooks.callback(layer.register_forward_pre_hook(save, with_kwargs=True).remove)
                 hooks.callback(layer.register_forward_hook(capture).remove)
-            self.native = model(**batch, use_cache=False, logits_to_keep=1).logits[:, -1, ans].float()
+            scores = model(**batch, use_cache=False, logits_to_keep=1).logits[:, -1].float()
+            self.native = scores[:, ans]
+            self.token = scores.argmax(-1)
         need(len(self.cache.saved) == len(self.lm.layers) == len(self.last), "incomplete cache")
         self.last = torch.stack(self.last)
         self.projection = self.head.weight[ans]
@@ -85,12 +87,17 @@ class ScanReplay:
             (batch["input_ids"].shape[1],) * 2, device=self.last.device, dtype=torch.bool
         ).tril()
 
-    def replay(self, interval, mask, cut):
+    def replay(self, interval, mask, cut, *, patch=None, capture=None):
         """Return every layer's last position and final full-head candidate scores."""
         a, b = interval
         need(0 <= a < b <= len(self.inputs) and 0 <= cut < len(self.causal), "invalid replay interval")
         self.cache.start = cut
         h = self.inputs[a][0][:, cut:]
+        if patch is not None:
+            positions, donor = patch
+            need(min(positions) >= cut and max(positions) < len(self.causal), "patch outside replay")
+            h = h.clone()
+            h[:, torch.as_tensor(positions, device=h.device) - cut] = donor
         states = self.last.clone()
         for i in range(a, len(self.inputs)):
             kw = self.inputs[i][1].copy()
@@ -101,18 +108,19 @@ class ScanReplay:
                 if kw.get(name) is not None:
                     kw[name] = kw[name][..., cut:]
             h = self.lm.layers[i](h, **kw)
+            if capture is not None:
+                capture(i, h)
             states[i] = h[:, -1]
             if i < len(self.inject):
                 h = h + self.inject[i][:, cut:]
         return states, self.head(self.lm.norm(h[:, -1:]))[:, 0, self.ans].float()
 
 
-def scan_group(engine, c, block, weights, intercept, selected=None):
-    g = c["mapping"]
+def aligned_batch(engine, c, block, view):
     feeds = []
     regions = info = None
     for r in block:
-        x, z = prepare(engine.proc, c, r, c["analysis"]["view"])
+        x, z = prepare(engine.proc, c, r, view)
         reg = mapped_regions(engine.proc, x, r["prompt"], c)
         if regions is not None:
             need(
@@ -123,6 +131,13 @@ def scan_group(engine, c, block, weights, intercept, selected=None):
         feeds.append(x)
     device = engine.model.device
     batch = {k: torch.cat([x[k] for x in feeds]).to(device) for k in feeds[0]}
+    return batch, regions, info
+
+
+def scan_group(engine, c, block, weights, intercept, selected=None):
+    g = c["mapping"]
+    batch, regions, info = aligned_batch(engine, c, block, c["analysis"]["view"])
+    device = engine.model.device
     plain = engine.model(**batch, use_cache=False, logits_to_keep=1).logits[:, -1, info[1]].float()
     replay = ScanReplay(engine.model, batch, info[1])
     need(torch.equal(replay.native, plain), "cache capture changed logits")
