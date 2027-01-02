@@ -1,11 +1,6 @@
-# 所有路径相对本文件。每次正式实验请指定新的输出目录。
+# Physion++ WallLab 模板配置。所有路径相对本文件。
 task: plan
-replay:
-  evaluate: run  # run 或 flow
-  compare: []  # 填写两个相对本文件的结果目录，先左后右
-  frozen: false  # true 复用 output/flow/readouts.npz，也可填写权重文件路径
-  scan: scan  # scan 或 confirmation
-output: ../outputs/experiment
+output: ../../outputs/physion_walllab/experiment
 seed: 42
 model:
   path: ../../models/Qwen3-VL-4B-Instruct
@@ -13,81 +8,41 @@ model:
   min_free_gib: 16
   reserve_gib: 4
 data:
-  manifest: ../../data/walllab/manifest.jsonl
-  fps: 150
-  frames: [0, 3, 6, 9, 12, 14, 16, 18, 21, 25, 30, 36, 43, 52, 65, 81, 90, 100, 110, 120, 130, 140, 150, 160, 180, 183, 186, 189, 192, 194, 196, 198]
+  manifest: ../../data/physion_walllab/manifest_p2.jsonl
+  fps: 30
+  frames: 32
   # 分段和遮挡范围按抽帧后的槽位计，左闭右开。
   cuts: [16, 24]
   gray: 127
   views:
     full: null
     middle_hidden: [16, 24]
-    prefix_hidden: [0, 24]
-prompt: >-
-  In the first trial a ball rebounds from a wall. Some frames may be hidden.
-  In the second trial the ball is launched again with the same initial conditions
-  and elasticity. A yellow pad is flush with the floor.
-  Will the ball first land on the pad after rebounding in the second trial?
-  Answer YES or NO.
+    late_only: [0, 24]
+prompt: |-
+  The scene resets between two trials with the same moving object. Some frames may be hidden. Use the final frame to identify the object highlighted in red and the floor pad highlighted in yellow. The pad has moved.
+  Use the first trial to judge how far the object rebounds from the wooden wall. Consider the greatest distance seen after impact in the first 16 frames. If those frames are completely gray, report OCCLUDED for the early rebound. In the last frame, the object is already moving toward the wall. Compare the rebound with the pad's new position. The object may fall short or overshoot.
+  After the video ends, will the object touch the pad in its new position? Always choose YES or NO, even if the early trial is hidden.
+  Respond using exactly three lines:
+  EARLY_REBOUND: NEAR, FAR, or OCCLUDED
+  LATE_PAD: NEAR or FAR
+  ANSWER: YES or NO
 answers: ["YES", "NO"]
 inference:
   generate: true
-  max_new_tokens: 1  # flow 只读取首词，run 可按需增加
-  calibrate: true
+  max_new_tokens: 40
+  calibrate: false
 training:
-  view: middle_hidden
+  views: [full, middle_hidden, late_only]
+  init_adapter: null
+  save_merger: true
+  mask_late_only_answer: true
+  warmup_ratio: 0.05
   epochs: 2
-  accumulation: 8
-  learning_rate: 0.0001
+  accumulation: 16
+  learning_rate: 0.00005
   weight_decay: 0.01
   clip_norm: 1.0
   rank: 16
   alpha: 32
   dropout: 0.05
-  modules: [q_proj, k_proj, v_proj, o_proj]
-analysis:
-  view: middle_hidden
-  batch_size: 4
-  bootstrap: 10000
-  continuous: []
-  probe_layers: [4, 16, 30]
-  ridge: 1.0
-  patch_layers: [16]
-  patch_regions: [early, late]
-  knockout_layers: [16]
-  target: video-to-last
-# 可选的信息流分析。启用时需在清单 truth 内提供二值四格行变量。
-mapping:
-  enabled: false
-  factor: range_far
-  segments:
-    before: [0, 8]
-    event: [8, 14]
-    after: [14, 16]
-  keywords:
-    motion: [ball, rebounds]
-    contact: [land, pad]
-  transfers: [[early, late], [early, question], [early, last], [late, last]]
-  paths: [before-to-after, event-to-after, after-to-late, early-to-middle, middle-to-late, after-to-motion, after-to-contact, late-to-contact, after-to-last, late-to-last, contact-to-last]
-  split: dev
-  domains: []
-  window: 4
-  stride: 4
-  distance_bin: 384
-  tolerance: 0.001
-  precision: float32
-
-# 可选的路径复核。开启 mapping，将 split 设为 test，domains 设为 [primary]，
-# 并在清单中为每个测试族提供 primary 和 nuisance 两个四格。
-# pathway:
-#   window: [8, 12]
-#   pool_layer: 16
-#   last_layer: 30
-#   source: event
-#   destination: after
-#   other: before
-#   alternate: nuisance
-#   roi_dir: ../outputs/roi
-#   objects: {ball: 1, wall: 2, pad: 4}
-#   routes: [event.ball>after.ball, event.wall>after.ball, before.ball>after.ball, after.ball>late.pad, late.pad>contact]
-#   reference: ../outputs/reference/flow/readouts.npz
+  modules: [q_proj, k_proj, v_proj, o_proj, gate_proj, up_proj, down_proj]

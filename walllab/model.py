@@ -1,4 +1,4 @@
-"""Local Qwen3-VL backend. It accepts prompts and visual observations, not labels."""
+"""Local Qwen3-VL backend for Physion++ clips. Accepts prompts and video frames only."""
 
 import json
 import re
@@ -98,13 +98,14 @@ class Qwen:
 
 
 def prepare(proc, c, r, name):
-    return encode(proc, c, r["prompt"], view(video(r, c["data"]), c["data"], name))
+    return encode(proc, c, view(video(r, c["data"]), c["data"], name), r["frames"])
 
 
-def encode(proc, c, prompt, rgb):
+def encode(proc, c, rgb, ix):
     d = c["data"]
-    ix, fps = d["frames"], d["fps"]
-    content = [dict(type="video"), dict(type="text", text="\n" + prompt)]
+    fps = d["fps"]
+    need(isinstance(ix, list) and len(ix) == d["frames"] and len(ix) % 2 == 0, "expected frame indices")
+    content = [dict(type="video"), dict(type="text", text="\n" + c["prompt"])]
     t = proc.apply_chat_template(
         [dict(role="user", content=content)], tokenize=False, add_generation_prompt=True
     )

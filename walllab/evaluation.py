@@ -1,17 +1,30 @@
-"""Paired binary video evaluation. Only development rows fit the global cutoff."""
+"""Physion++ video evaluation, matched-pair ranking, and 3-line readout scoring."""
 
 import math
 import re
 from collections import defaultdict
 from statistics import mean
 
-from .config import digest, file_sha, need, read
+from .config import digest, need, read
 from .model import prepare
 
 
 def generated(text, labels):
-    hits = [x for x in labels if re.search(r"(?<!\w)" + re.escape(x) + r"(?!\w)", text, re.I)]
+    m = re.search(r"ANSWER\s*:\s*([^\n\r]+)", text, re.I)
+    haystack = m.group(1) if m else text
+    hits = [x for x in labels if re.search(r"(?<!\w)" + re.escape(x) + r"(?!\w)", haystack, re.I)]
     return hits[0] if len(hits) == 1 else None
+
+
+def parse_readout(text, labels):
+    m_e = re.search(r"EARLY_REBOUND\s*:\s*(NEAR|FAR|OCCLUDED)\b", text, re.I)
+    m_p = re.search(r"LATE_PAD\s*:\s*(NEAR|FAR)\b", text, re.I)
+    ans = generated(text, labels)
+    return (
+        m_e.group(1).upper() if m_e else None,
+        m_p.group(1).upper() if m_p else None,
+        ans,
+    )
 
 
 def fit(dev, labels):
@@ -28,12 +41,7 @@ def fit(dev, labels):
     return max(candidates, key=key)
 
 
-def quartet_factor(c):
-    g = c.get("mapping", {})
-    return g["factor"] if g.get("enabled") else "restitution"
-
-
-def metrics(rows, predictions, factor="restitution"):
+def metrics(rows, predictions, labels=None):
     correct = []
     groups = defaultdict(list)
     pads = defaultdict(list)
@@ -44,25 +52,56 @@ def metrics(rows, predictions, factor="restitution"):
             pads[r["pad"]].append(ok)
         if "group" in r:
             groups[r["group"]].append((r, ok))
-    full = []
+    pair_both = []
+    pair_ranks = []
+    pair_margins = []
     for group in groups.values():
-        cells = {(r.get("truth", {}).get(factor, r.get("strength")), r.get("pad")) for r, _ in group}
-        levels = {s for s, _ in cells}
-        if (
-            len(group) == 4
-            and len(levels) == 2
-            and None not in levels
-            and cells == {(s, p) for s in levels for p in ("NEAR", "FAR")}
-        ):
-            full.append(all(ok for _, ok in group))
-    return dict(
+        if len(group) == 2 and len({r["answer"] for r, _ in group}) == 2:
+            pair_both.append(all(ok for _, ok in group))
+            if labels is not None and all("margin" in r for r, _ in group):
+                pos = [r for r, _ in group if r["answer"] == labels[0]]
+                neg = [r for r, _ in group if r["answer"] == labels[1]]
+                if len(pos) == 1 and len(neg) == 1:
+                    dm = pos[0]["margin"] - neg[0]["margin"]
+                    pair_margins.append(dm)
+                    pair_ranks.append(1.0 if dm > 0 else (0.5 if dm == 0 else 0.0))
+    out = dict(
         n=len(rows),
         accuracy=mean(correct),
         invalid=predictions.count(None),
         by_pad={p: mean(v) for p, v in pads.items()},
-        quartets=len(full),
-        all_four=mean(full) if full else None,
     )
+    if pair_both:
+        out["pairs"] = len(pair_both)
+        out["both_correct"] = mean(pair_both)
+        if pair_ranks:
+            out["pair_rank"] = mean(pair_ranks)
+            out["aligned_margin"] = mean(pair_margins)
+    if labels is not None and any(
+        isinstance(r.get("text"), str) and "EARLY_REBOUND:" in r["text"] for r in rows
+    ):
+        parsed = [parse_readout(r.get("text", ""), labels) for r in rows]
+        valid = [all(x is not None for x in item) for item in parsed]
+        occ = [e == "OCCLUDED" for e, _, _ in parsed]
+        pad_ok = [p == r["pad"] for (_, p, _), r in zip(parsed, rows) if "pad" in r]
+        early_ok = [
+            e == ("FAR" if r["truth"]["early_far"] else "NEAR")
+            for (e, _, _), r in zip(parsed, rows)
+            if "early_far" in r.get("truth", {})
+        ]
+        sc = [
+            (e == p) == (a == labels[0])
+            for e, p, a in parsed
+            if e in ("NEAR", "FAR") and p in ("NEAR", "FAR") and a in labels
+        ]
+        out["readout"] = dict(
+            format_rate=mean(valid),
+            occluded_rate=mean(occ),
+            pad_accuracy=mean(pad_ok) if pad_ok else None,
+            early_accuracy=mean(early_ok) if early_ok else None,
+            self_consistency=mean(sc) if sc else None,
+        )
+    return out
 
 
 def evaluate(c, records, pred):
@@ -95,7 +134,7 @@ def evaluate(c, records, pred):
         if settings["generate"]:
             methods["generated"] = [generated(r["text"], labels) for r in test]
         result.setdefault("views", {})[v] = {
-            k: metrics(test, x, quartet_factor(c)) for k, x in methods.items()
+            k: metrics(test, x, labels=labels) for k, x in methods.items()
         }
     return result
 
@@ -115,12 +154,6 @@ def replay(folder):
     run = read(folder / "run.json")
     pred = read(folder / "predictions.json")
     receipt = read(folder / "receipt.json")
-    if "key" in run:
-        need(
-            all(file_sha(folder / name) == receipt[name] for name in ["run.json", "predictions.json"]),
-            "run or predictions changed",
-        )
-        return behavior(run["config"], run["records"], pred)
     need(digest([run, pred]) == receipt["sha256"], "run or predictions changed")
     return evaluate(run["config"], run["records"], pred)
 
@@ -128,14 +161,7 @@ def replay(folder):
 def compare(left, right):
     x, y = (read(p / "run.json") for p in (left, right))
     need(x["records"] == y["records"] and x["pixels"] == y["pixels"], "different test data")
-    if "key" in x or "key" in y:
-        need(
-            "key" in x
-            and "key" in y
-            and x["config"]["analysis"]["batch_size"] == y["config"]["analysis"]["batch_size"],
-            "different collection mode or batch size",
-        )
-    for k in ["data", "prompt", "answers", "inference"]:
+    for k in ("data", "prompt", "answers", "inference"):
         need(x["config"][k] == y["config"][k], f"different {k}")
 
     def inputs(path):
@@ -149,79 +175,3 @@ def compare(left, right):
     return {
         v: {k: b[v][k]["accuracy"] - m["accuracy"] for k, m in methods.items()} for v, methods in a.items()
     }
-
-
-def cluster_interval(values, groups, repeats, seed):
-    """Equal weight for every independent group, paired bootstrap for differences."""
-    import numpy as np
-
-    buckets = defaultdict(list)
-    for group, x in zip(groups, values, strict=True):
-        buckets[group].append(x)
-    means = np.asarray([np.mean(x, axis=0) for x in buckets.values()])
-    rng = np.random.default_rng(seed)
-    idx = rng.integers(0, len(means), (repeats, len(means)))
-    return np.quantile(means[idx].mean(1), [0.025, 0.975], axis=0).tolist()
-
-
-def behavior(c, records, pred):
-    """Freeze one global cutoff on development rows before stratifying by domain."""
-    selected = [p for p in pred]
-    if not c["inference"]["calibrate"]:
-        tests = {r["id"] for r in records if r["split"] == "test"}
-        selected = [p for p in pred if p["id"] in tests]
-    result = evaluate(c, records, selected)
-    labels = c["answers"]
-    by_id = {r["id"]: r for r in records}
-    blocks = defaultdict(list)
-    for p in selected:
-        row = by_id[p["id"]]
-        if row["split"] == "test":
-            blocks[(row.get("domain", "test"), p["view"])].append({**p, **row})
-    result["domains"] = {}
-    for (domain, v), block in blocks.items():
-        groups = [r.get("cluster", r.get("group", r["id"])) for r in block]
-        out = {}
-        methods = dict(raw=[labels[int(r["margin"] < 0)] for r in block])
-        if "threshold" in result:
-            methods["calibrated"] = [labels[int(r["margin"] < result["threshold"])] for r in block]
-        if c["inference"]["generate"]:
-            methods["generated"] = [generated(r["text"], labels) for r in block]
-        for name, predictions in methods.items():
-            correct = [r["answer"] == p for r, p in zip(block, predictions, strict=True)]
-            out[name] = dict(
-                **metrics(block, predictions, quartet_factor(c)),
-                positive_rate=predictions.count(labels[0]) / len(block),
-                ci=cluster_interval(correct, groups, c["analysis"]["bootstrap"], c["seed"]),
-            )
-        out["signed_margin"] = mean(r["margin"] * (1 if r["answer"] == labels[0] else -1) for r in block)
-        out["tie_rate"] = mean(r["margin"] == 0 for r in block)
-        result["domains"].setdefault(domain, {})[v] = out
-    return result
-
-
-def sign_probability(group_totals):
-    """Exact upper tail for independent sign flips of integer group sums."""
-    from collections import Counter
-
-    need(len(group_totals) and all(int(v) == v for v in group_totals), "integer scene totals required")
-    counts = {0: 1}
-    for value in group_totals:
-        nxt = Counter()
-        for total, n in counts.items():
-            nxt[total + int(value)] += n
-            nxt[total - int(value)] += n
-        counts = nxt
-    observed = sum(group_totals)
-    return sum(n for total, n in counts.items() if total >= observed) / 2 ** len(group_totals)
-
-
-def holm(ps):
-    """Step-down family-wise p-value adjustment, returned in input order."""
-    need(all(0 <= p <= 1 for p in ps), "invalid p-value")
-    adjusted = [0.0] * len(ps)
-    previous = 0.0
-    for rank, i in enumerate(sorted(range(len(ps)), key=ps.__getitem__)):
-        previous = max(previous, min(1.0, (len(ps) - rank) * ps[i]))
-        adjusted[i] = previous
-    return adjusted
